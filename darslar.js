@@ -489,24 +489,25 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } else if (activeMapCourse.name === "Texnologiya" && quarter.number === 2) {
       // 2-chorak: «Qish sarguzashtlari — Sehrli tog'lar» xaritasi, 10 ta manzil (dars raqami 201…210)
-      const W = 1672, H = 941;
+      const W = 1670, H = 941;
       const box = (b) => "left:" + (b[0] / W * 100).toFixed(2) + "%;top:" + (b[1] / H * 100).toFixed(2) + "%;width:" + ((b[2] - b[0]) / W * 100).toFixed(2) + "%;height:" + ((b[3] - b[1]) / H * 100).toFixed(2) + "%";
-      const Q2_SPOTS = [[605, 665, 845, 835], [955, 640, 1185, 825], [1305, 625, 1565, 805], [1335, 405, 1595, 585], [940, 405, 1195, 575],
-        [575, 415, 835, 575], [490, 235, 745, 375], [835, 230, 1095, 385], [1175, 225, 1445, 385], [1365, 95, 1545, 245]];
+      const Q2_SPOTS = [[598, 640, 838, 822], [903, 640, 1147, 818], [1222, 622, 1502, 802], [1252, 422, 1512, 592], [917, 422, 1167, 592],
+        [592, 428, 838, 597], [497, 243, 747, 417], [837, 222, 1092, 402], [1147, 222, 1367, 407], [1362, 147, 1537, 287]];
+      // 2-chorak darslari raqami 11–20 (ichki raqami 201–210)
       const stations = Q2_SPOTS.map((b, index) => {
-        const number = index + 1, L = 200 + number;
+        const number = 11 + index, L = 201 + index;
         const has = lessonPages(L).length > 0;
         return '<button type="button" class="q1-map-station q2-map-station' + (has ? " is-open" : "") + '" data-q2-lesson="' + L + '" style="' + box(b) + '"' +
           ' aria-label="' + number + '-dars.' + (has ? " Mavjud dars" : " Kontent tayyorlanmoqda") + '"><span class="sr-only">' + number + '-dars' +
           (has ? " — " + (LESSON_TITLES[L] || "dars") + ", darsni ochish" : " — kontent tayyorlanmoqda") + '</span></button>';
       }).join("");
-      const talk = [["Robotcha", "🤖 Salom, do‘stlar! Sizlarni 2-chorakning qiziqarli sarguzashtiga taklif etamiz!", [0, 330, 505, 930]],
-        ["Tulkivoy", "🦊 Biz bilan birgalikda 10 ta darsdan iborat qishki sarguzashtlarni bosib o‘tamiz! Tayyormisiz?", [150, 535, 600, 930]],
-        ["2-chorak xaritasi", "🗺 2-chorak xaritasi: 1-darsdan boshlab, tog‘ cho‘qqisidagi 10-manzilgacha sayohat qilamiz!", [20, 150, 320, 330]]];
+      const talk = [["Robotcha", "🤖 Salom, do‘stlar! Sizlarni 2-chorakning qiziqarli sarguzashtiga taklif etamiz!", [0, 340, 510, 930]],
+        ["Tulkivoy", "🦊 Biz bilan birgalikda 10 ta darsdan iborat qishki sarguzashtlarni bosib o‘tamiz! Tayyormisiz?", [180, 555, 612, 930]],
+        ["2-chorak xaritasi", "🗺 2-chorak xaritasi: 11-darsdan boshlab, tog‘ cho‘qqisidagi 20-manzilgacha sayohat qilamiz!", [20, 140, 330, 335]]];
       $("adventureMap").innerHTML =
         '<div class="quarter-adventure-map" aria-label="2-chorak interaktiv dars xaritasi">' +
           '<div class="q1-map-canvas">' +
-            '<img src="images/TAMADDUN_2-chorak_Qish_sarguzashti_xarita.webp" alt="2-chorak: Qish sarguzashtlari — Sehrli tog‘lar xaritasi. 1 dan 10 gacha dars manzillari">' +
+            '<img src="images/TAMADDUN_2-chorak_Qish_sarguzashti_xarita.webp?v=2" alt="2-chorak: Qish sarguzashtlari — Sehrli tog‘lar xaritasi. 11 dan 20 gacha dars manzillari">' +
             talk.map((t) => '<button type="button" class="q1-map-station q2-map-talk" data-say="' + t[1] + '" style="' + box(t[2]) + '" aria-label="' + t[0] + '"></button>').join("") +
             stations +
           '</div>' +
@@ -517,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
         button.addEventListener("click", () => {
           const L = Number(button.dataset.q2Lesson);
           if (lessonPages(L).length) { openLessonPage(L, 0); return; }
-          $("q1MapStatus").textContent = "❄️ " + (L - 200) + "-dars manzili kontent kiritilgach ochiladi.";
+          $("q1MapStatus").textContent = "❄️ " + (L - 190) + "-dars manzili kontent kiritilgach ochiladi.";
           document.querySelectorAll("[data-q2-lesson]").forEach((st) => st.classList.remove("is-selected"));
           button.classList.add("is-selected");
         });
@@ -530,7 +531,7 @@ document.addEventListener("DOMContentLoaded", () => {
           '<div class="quarter-destinations"><h3>Dars manzillari</h3>' +
             (pageLessons.length
               ? pageLessons.map((L) => '<button class="map-station is-open" data-lesson2="' + L + '"><span class="station-icon">📍</span>' +
-                  '<span class="station-copy"><strong>' + (L % 100) + '-dars' + (LESSON_TITLES[L] ? ': ' + LESSON_TITLES[L] : '') + '</strong>' +
+                  '<span class="station-copy"><strong>' + (L % 100 + (L > 200 && L < 300 ? 10 : 0)) + '-dars' + (LESSON_TITLES[L] ? ': ' + LESSON_TITLES[L] : '') + '</strong>' +
                   '<small>Mavjud · ' + lessonPages(L).length + ' ta sahifa · ochish mumkin</small></span><span class="station-arrow">→</span></button>').join("")
               : "") +
             (lessons.length
