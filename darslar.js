@@ -4378,6 +4378,216 @@ document.addEventListener("DOMContentLoaded", () => {
     newGame();
   });
 
+  // 13-dars 6-bosqich: «Ustaxona» — ish maydonida urug'lardan tipratikanni bosqichma-bosqich yasash
+  document.querySelectorAll(".ux-area").forEach((area) => {
+    const scene = area.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const svg = area.querySelector(".ux-svg");
+    const NS = "http://www.w3.org/2000/svg";
+    const tip = area.querySelector(".ux-tip"), act = area.querySelector(".ux-act"), dry = area.querySelector(".ux-dry");
+    const tools = Array.from(scene.querySelectorAll(".ux-tool"));
+    const stepBtns = Array.from(scene.querySelectorAll(".ux-step"));
+    const confBox = scene.querySelector(".ux-confetti");
+    const L = (c) => svg.querySelector(".ux-" + c);
+    const TOOL_NAME = { karton: "Karton", andoza: "Andoza", pva: "PVA yelimi va mo‘yqalam", grechka: "Grechka", tariq: "Tariq", barg: "Barglar", mox: "Mox", sochiq: "Qog‘oz sochiq" };
+    const CURSOR = { pva: "🖌️", grechka: "🌰", tariq: "🌼", barg: "🍂", mox: "🌿", sochiq: "🧻" };
+    const STEP_HINT = [
+      "1-bosqich: avval «Karton»ni, so‘ng «Andoza»ni bosing.",
+      "2-bosqich: «PVA yelimi»ni tanlab, tipratikanning orqa qismiga (tikanlar joyiga) surting.",
+      "3-bosqich: «Grechka»ni tanlab, yelim surtilgan joylarga seping. Hamma 6 bo‘lakni to‘ldiring!",
+      "4-bosqich: «Tariq»ni tanlab, yuzcha, ikkala oyoqcha va olmani to‘ldiring.",
+      "5-bosqich: «Barglar» yoki «Mox»ni tanlab, tipratikan atrofiga 5 marta yopishtiring.",
+      "6-bosqich: ishni quriting, so‘ng ortiqcha urug‘larni silkitib tushiring.",
+      "🧻 Oxirgi ish: «Qog‘oz sochiq»ni bosib, qo‘llaringizni arting!"
+    ];
+    let s, tool = null, painting = false;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); parent.appendChild(e); return e; }
+    function done(i) {
+      return [s.karton && s.andoza, s.glued.size > 0, s.grechka.size === 6, s.tariq.size === 4, s.decor >= 5, s.shaken][i];
+    }
+    function cur() { for (let i = 0; i < 6; i++) if (!done(i)) return i; return 6; }
+    function say(t) { feedback.textContent = t; }
+    function render() {
+      const c = cur();
+      stepBtns.forEach((b, i) => { b.classList.toggle("is-done", done(i)); b.classList.toggle("is-current", i === c); });
+      scene.querySelectorAll(".ux-tick").forEach((t, i) => t.classList.toggle("is-on", done(i)));
+      svg.classList.toggle("has-karton", s.karton);
+      svg.classList.toggle("has-andoza", s.andoza);
+      svg.classList.toggle("has-eyes", s.tariq.has("face"));
+      tip.textContent = c === 0 ? (s.karton ? "👈 Endi «Andoza»ni bosing!" : "👈 Avval kartonni tanlang!") : "";
+      tip.classList.toggle("hidden", c > 0);
+      if (c === 5 && !s.dried) { act.textContent = s.drying ? "⏳ Qurimoqda…" : "⏳ Quriting"; act.classList.remove("hidden"); }
+      else if (c === 5 && s.dried) { act.textContent = "🫨 Silkiting"; act.classList.remove("hidden"); }
+      else act.classList.add("hidden");
+    }
+    function newGame() {
+      s = { karton: false, andoza: false, glued: new Set(), grechka: new Set(), tariq: new Set(), decor: 0, dried: false, drying: false, shaken: false, wiped: false };
+      ["glue", "grechka", "tariq-face", "tariq-footL", "tariq-footR", "tariq-apple", "decor", "loose"].forEach((c) => { L(c).innerHTML = ""; });
+      svg.querySelector(".ux-stage").classList.remove("is-shake");
+      svg.classList.remove("is-final");
+      dry.classList.add("hidden");
+      setTool(null);
+      render();
+    }
+    function setTool(t) {
+      tool = t;
+      tools.forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      const e = CURSOR[t];
+      svg.style.cursor = e ? "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><text x="2" y="32" font-size="30">' + e + "</text></svg>") + "\") 6 34, pointer" : "";
+    }
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const sp = document.createElement("span");
+        sp.textContent = ["🦔", "🌰", "🌼", "🍂", "🎉", "⭐"][i % 6];
+        sp.style.left = Math.random() * 96 + "%";
+        sp.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        sp.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(sp);
+        setTimeout(() => sp.remove(), 4200);
+      }
+    }
+    function pt(e) {
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function patchAt(e) {
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      const g = t && t.closest && t.closest("[data-patch]");
+      return g && svg.contains(g) ? g.dataset.patch : null;
+    }
+    function sliceBox(id) { const r = svg.querySelector('[data-patch="' + id + '"]'); return { x: +r.getAttribute("x"), w: +r.getAttribute("width") }; }
+    function glue(id) {
+      if (s.glued.has(id)) return false;
+      s.glued.add(id);
+      const b = sliceBox(id);
+      el("rect", { x: b.x - 1, y: 118, width: b.w + 2, height: 225, class: "ux-glue-patch" }, L("glue"));
+      return true;
+    }
+    function sprinkle(id) {
+      if (s.grechka.has(id)) return false;
+      s.grechka.add(id);
+      const b = sliceBox(id), g = L("grechka"), cols = ["#7a4a1e", "#8b5a2b", "#6b3d17", "#9a6634", "#5c3312"];
+      el("rect", { x: b.x - 1, y: 118, width: b.w + 2, height: 225, fill: "#7b4a22", class: "ux-seed" }, g);
+      for (let k = 0; k < 300; k++) {
+        const x = rnd(b.x - 2, b.x + b.w + 2), y = rnd(120, 342);
+        el("ellipse", { cx: x.toFixed(1), cy: y.toFixed(1), rx: rnd(3.4, 4.6).toFixed(1), ry: rnd(2.3, 3).toFixed(1), fill: cols[k % 5], stroke: "#3b200c", "stroke-width": 0.5, transform: "rotate(" + Math.round(rnd(0, 180)) + " " + x.toFixed(1) + " " + y.toFixed(1) + ")", class: "ux-seed" }, g);
+      }
+      for (let k = 0; k < 6; k++) {
+        const x = rnd(b.x, b.x + b.w), y = rnd(110, 360);
+        el("ellipse", { cx: x.toFixed(1), cy: y.toFixed(1), rx: 3.6, ry: 2.4, fill: cols[k % 5], class: "ux-seed" }, L("loose"));
+      }
+      return true;
+    }
+    const TZ = { face: [{ cx: 318, cy: 292, rx: 60, ry: 50 }, { cx: 372, cy: 304, rx: 27, ry: 18 }], footL: [{ cx: 150, cy: 342, rx: 28, ry: 15 }], footR: [{ cx: 252, cy: 345, rx: 28, ry: 15 }], apple: [{ cx: 300, cy: 98, rx: 40, ry: 40 }] };
+    function millet(id) {
+      if (s.tariq.has(id)) return false;
+      s.tariq.add(id);
+      const g = L("tariq-" + id), cols = ["#f6d32d", "#eec12a", "#ffe066", "#e2b21c"];
+      TZ[id].forEach((z) => {
+        el("ellipse", { cx: z.cx, cy: z.cy, rx: z.rx, ry: z.ry, fill: "#e9bd2e", class: "ux-seed" }, g);
+        const n = Math.round(z.rx * z.ry / 4);
+        for (let k = 0; k < n; k++) el("circle", { cx: rnd(z.cx - z.rx, z.cx + z.rx).toFixed(1), cy: rnd(z.cy - z.ry, z.cy + z.ry).toFixed(1), r: rnd(2.3, 3.1).toFixed(1), fill: cols[k % 4], stroke: "#b8860b", "stroke-width": 0.4, class: "ux-seed" }, g);
+      });
+      for (let k = 0; k < 3; k++) el("circle", { cx: rnd(TZ[id][0].cx - 30, TZ[id][0].cx + 30).toFixed(1), cy: rnd(TZ[id][0].cy - 25, TZ[id][0].cy + 30).toFixed(1), r: 2.6, fill: cols[k], class: "ux-seed" }, L("loose"));
+      return true;
+    }
+    function apply(e, first) {
+      const c = cur();
+      if (!tool) { if (first) say("👈 Avval chapdan materialni tanlang! " + STEP_HINT[c]); return; }
+      const id = patchAt(e);
+      if (tool === "pva") {
+        if (c === 0) { if (first) say("🤔 Avval andozani tayyorlang! " + STEP_HINT[0]); return; }
+        if (!id || id[0] !== "b") { if (first) say("🖌️ Yelimni tipratikanning orqa qismiga — tikanlar joyiga surting!"); return; }
+        if (glue(id)) say("🖌️ Yelim surtildi (" + s.glued.size + " / 6). Kichik qismlarda ishlaymiz — endi grechka seping yoki yana yelim surting!");
+      } else if (tool === "grechka") {
+        if (c === 0) { if (first) say("🤔 Avval andozani tayyorlang! " + STEP_HINT[0]); return; }
+        if (!id || id[0] !== "b") { if (first) say("🌰 Grechka — tikanlar uchun. Uni tipratikanning orqa qismiga seping!"); return; }
+        if (!s.glued.has(id)) { if (first) say("🧴 Bu joyga hali yelim surtilmagan! Avval «PVA yelimi» bilan surting, keyin grechka seping."); return; }
+        if (sprinkle(id)) say(s.grechka.size === 6 ? "✅ Tikanlar tayyor! 3-bosqich bajarildi. " + STEP_HINT[3] : "🌰 Grechka yopishdi (" + s.grechka.size + " / 6)." + (s.glued.size === s.grechka.size ? " Keyingi bo‘lakka yelim surting!" : ""));
+      } else if (tool === "tariq") {
+        if (c < 3) { if (first) say("🤔 Shoshilmang! " + STEP_HINT[c]); return; }
+        if (!id || id[0] === "b") { if (first) say("🌼 Tariq — yuzcha, oyoqchalar va olma uchun. O‘shalarni bosing!"); return; }
+        if (millet(id)) {
+          const nm = { face: "Yuzcha", footL: "Chap oyoqcha", footR: "O‘ng oyoqcha", apple: "Olma" }[id];
+          say(s.tariq.size === 4 ? "✅ Tumshuq, oyoqchalar va olma tayyor! Ko‘zcha va burunni flomasterda chizdik. " + STEP_HINT[4]
+            : "🌼 " + nm + " tariq bilan to‘ldirildi (" + s.tariq.size + " / 4)." + (id === "face" ? " 👀 Ko‘zcha va burnini flomasterda chizdik!" : ""));
+        }
+      } else if (tool === "barg" || tool === "mox") {
+        if (!first) return;
+        if (c < 4) { say("🤔 Bezakni oxirida qilamiz. " + STEP_HINT[c]); return; }
+        if (id) { say("🍂 Bezakni tipratikanning ustiga emas, atrofiga yopishtiring!"); return; }
+        const p = pt(e);
+        const t = el("text", { x: p.x.toFixed(1), y: p.y.toFixed(1), class: "ux-deco" }, L("decor"));
+        t.textContent = tool === "mox" ? ["🌿", "🌱", "☘️"][s.decor % 3] : ["🍂", "🍁", "🍃"][s.decor % 3];
+        s.decor++;
+        say(s.decor === 5 ? "✅ Juda chiroyli bezadingiz! 5-bosqich bajarildi. " + STEP_HINT[5] : (tool === "mox" ? "🌿 Mox" : "🍂 Barg") + " yopishtirildi (" + Math.min(s.decor, 5) + " / 5).");
+      } else if (tool === "sochiq") {
+        if (first) say(s.shaken ? "" : "🧻 Qog‘oz sochiq ish oxirida qo‘lni artish uchun kerak. " + STEP_HINT[c]);
+        if (s.shaken && first) finish();
+        return;
+      } else { if (first) say(STEP_HINT[c]); return; }
+      render();
+    }
+    function finish() {
+      if (s.wiped) { say("🏆 Tipratikan tayyor! Yangi ish uchun «↻ Qaytadan»ni bosing."); return; }
+      s.wiped = true;
+      svg.classList.add("is-final");
+      confetti(36);
+      say("🏆 Barakalla! «Quvnoq tipratikan» tayyor! Qo‘llaringizni artdingiz — endi ularni sovun bilan yuvishni unutmang! 🧼");
+      render();
+    }
+    tools.forEach((b) => b.addEventListener("click", () => {
+      const t = b.dataset.tool, c = cur();
+      if (t === "karton") {
+        if (s.karton) { say("📄 Karton allaqachon ish maydonida. " + STEP_HINT[c]); return; }
+        s.karton = true; setTool(null); say("📄 Karton ish maydoniga qo‘yildi. Endi «Andoza»ni bosing!"); render(); return;
+      }
+      if (t === "andoza") {
+        if (!s.karton) { say("🤔 Andozani qo‘yish uchun avval kartonni tanlang!"); return; }
+        if (s.andoza) { say("🦔 Andoza tayyor. " + STEP_HINT[c]); return; }
+        s.andoza = true; setTool(null); say("✏️ Andoza kartonga chizildi! 1-bosqich bajarildi. " + STEP_HINT[1]); render(); return;
+      }
+      if (t === "sochiq" && s.shaken) { setTool(null); finish(); return; }
+      setTool(t);
+      const msg = { pva: "🖌️ Mo‘yqalamga yelim oldingiz. Tipratikanning orqa qismini bosing yoki ustidan yurgizing!", grechka: "🌰 Grechka tanlandi. Yelim surtilgan joylarni bosing yoki ustidan yurgizing!", tariq: "🌼 Tariq tanlandi. Yuzcha, oyoqchalar va olmani bosing!", barg: "🍂 Barglar tanlandi. Tipratikan atrofini bosing!", mox: "🌿 Mox tanlandi. Tipratikan atrofini bosing!", sochiq: "🧻 Qog‘oz sochiq tanlandi." }[t];
+      say(msg + (c < 6 ? " (" + STEP_HINT[c] + ")" : ""));
+    }));
+    svg.style.touchAction = "none";
+    svg.addEventListener("pointerdown", (e) => { painting = true; apply(e, true); });
+    svg.addEventListener("pointermove", (e) => { if (painting && (e.buttons || e.pointerType !== "mouse")) apply(e, false); });
+    window.addEventListener("pointerup", () => { painting = false; });
+    act.addEventListener("click", () => {
+      if (cur() !== 5) return;
+      if (!s.dried) {
+        if (s.drying) { say("⏳ Sabr qiling, ish qurimoqda…"); return; }
+        s.drying = true; render();
+        let n = 3; dry.classList.remove("hidden"); dry.textContent = "💨 " + n;
+        say("⏳ Ish qurimoqda… Yelim qotishini kutamiz.");
+        const iv = setInterval(() => {
+          n--;
+          if (n > 0) { dry.textContent = "💨 " + n; return; }
+          clearInterval(iv); dry.classList.add("hidden");
+          s.drying = false; s.dried = true; svg.classList.add("is-dry");
+          say("✅ Ish qurib qoldi! Endi «🫨 Silkiting» tugmasini bosib, ortiqcha urug‘larni tushiring.");
+          render();
+        }, 1000);
+        return;
+      }
+      s.shaken = true;
+      const st = svg.querySelector(".ux-stage");
+      st.classList.remove("is-shake"); void st.getBBox(); st.classList.add("is-shake");
+      L("loose").querySelectorAll(".ux-seed").forEach((d) => d.classList.add("is-fall"));
+      setTimeout(() => { L("loose").innerHTML = ""; }, 1300);
+      say("✅ Ortiqcha urug‘lar tushib ketdi! 6-bosqich bajarildi. " + STEP_HINT[6]);
+      render();
+    });
+    stepBtns.forEach((b, i) => b.addEventListener("click", () => say((done(i) ? "✅ " : i === cur() ? "👉 " : "🔜 ") + (i + 1) + "-bosqich: " + b.dataset.say)));
+    scene.querySelector(".ux-restart").addEventListener("click", () => { newGame(); say("↻ Yangi ish! " + STEP_HINT[0]); });
+    newGame();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
