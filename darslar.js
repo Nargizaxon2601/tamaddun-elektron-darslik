@@ -4171,7 +4171,7 @@ document.addEventListener("DOMContentLoaded", () => {
       score.textContent = (n === items.length ? "✅ " : "🧺 ") + n + " / " + items.length;
       score.classList.toggle("is-win", n === items.length);
       feedback.textContent = n === items.length
-        ? "🎉 Barcha materiallar tayyor! Rangli qog‘oz, oq qog‘oz, moviy karton, PVA yelimi va qaychi — ishni boshlashimiz mumkin!"
+        ? (scene.dataset.mtDone || "🎉 Barcha materiallar tayyor! Rangli qog‘oz, oq qog‘oz, moviy karton, PVA yelimi va qaychi — ishni boshlashimiz mumkin!")
         : (on ? it.dataset.say + " (" + n + " / " + items.length + ")" : "↩ «" + it.getAttribute("aria-label") + "» stoldan olindi. (" + n + " / " + items.length + ")");
     }));
   });
