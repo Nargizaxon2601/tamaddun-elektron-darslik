@@ -4176,6 +4176,74 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
   });
 
+  // 13-dars 2-bosqich: «Yordam beramiz!» — har bir qism uchun mos urug'ni tanlash
+  document.querySelectorAll(".ug-start").forEach((startBtn) => {
+    const scene = startBtn.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const bowls = Array.from(scene.querySelectorAll(".ug-bowl"));
+    const score = scene.querySelector(".ug-score");
+    const confBox = scene.querySelector(".ug-confetti");
+    const NAMES = { grechka: "grechka", tariq: "tariq", kungaboqar: "oq urug‘lar", barg: "barglar" };
+    const TASKS = [
+      { q: "🦔 1-vazifa: tipratikanning tikanlari uchun qaysi urug‘ mos keladi? Idishni bosing!", kind: "grechka", part: "tikan", ok: "✅ To‘g‘ri! Jigarrang, uchli grechka donalari tikanlarga o‘xshaydi." },
+      { q: "🦔 2-vazifa: tumshug‘i va oyoqchalari uchun qaysi urug‘ kerak?", kind: "tariq", part: "tumshuq", ok: "✅ To‘g‘ri! Sariq tariq tumshuq va oyoqchalarni yorqin qiladi." },
+      { q: "🦔 3-vazifa: tasvirni nima bilan bezaymiz?", kind: "barg", part: "barg", ok: "✅ To‘g‘ri! Tabiiy barglar tasvirni chiroyli bezaydi." },
+      { q: "🦔 4-vazifa: tipratikan rasmida qaysi material ishlatilmaydi? Uni qor parchalari uchun asraymiz!", kind: "kungaboqar", part: null, ok: "✅ To‘g‘ri! Oq urug‘lar tipratikanga kerak emas — ulardan uyaga qor parchalari yasaymiz." }
+    ];
+    let game = null;
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🦔", "⭐", "🍂", "❄️", "🎉"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s);
+        setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms || 600); }
+    function ask() {
+      const t = TASKS[game.i];
+      feedback.textContent = t.q;
+      score.textContent = "🦔 " + game.i + " / " + TASKS.length + (game.miss ? " · xato: " + game.miss : "");
+    }
+    function start() {
+      game = { i: 0, miss: 0 };
+      scene.querySelectorAll(".ug-mark").forEach((m) => m.classList.remove("is-on"));
+      bowls.forEach((b) => b.classList.remove("is-used"));
+      score.classList.remove("hidden");
+      startBtn.textContent = "🦔 O‘yin ketmoqda…";
+      ask();
+    }
+    bowls.forEach((b) => b.addEventListener("click", () => {
+      if (!game) { flash(b, "is-pop"); feedback.textContent = b.dataset.say; return; }
+      const t = TASKS[game.i];
+      if (b.dataset.kind !== t.kind) {
+        game.miss++; flash(b, "is-wrong", 500);
+        feedback.textContent = "🤔 Bu — " + NAMES[b.dataset.kind] + ". " + t.q.replace(/^🦔 \d-vazifa: /, "Yana o‘ylang: ");
+        score.textContent = "🦔 " + game.i + " / " + TASKS.length + " · xato: " + game.miss;
+        return;
+      }
+      bowls.filter((x) => x.dataset.kind === t.kind).forEach((x) => { x.classList.add("is-used"); flash(x, "is-pop"); });
+      if (t.part) scene.querySelector('.ug-mark[data-part="' + t.part + '"]').classList.add("is-on");
+      game.i++;
+      if (game.i >= TASKS.length) {
+        const stars = game.miss === 0 ? "⭐⭐⭐" : game.miss <= 2 ? "⭐⭐" : "⭐";
+        feedback.textContent = t.ok + " 🏆 Barakalla! Tipratikan qaysi urug‘ni qayerga ishlatishni bilib oldi! " + stars;
+        score.textContent = "🏆 4 / 4 " + stars;
+        startBtn.textContent = "↻ Yana o‘ynash";
+        confetti(30);
+        game = null;
+        return;
+      }
+      ask();
+      feedback.textContent = t.ok + " " + feedback.textContent;
+    }));
+    startBtn.addEventListener("click", start);
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();

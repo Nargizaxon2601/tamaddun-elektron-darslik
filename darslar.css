@@ -1065,6 +1065,20 @@ body.lesson-problem-active .topbar { display: none; }
 .l2-scene > .mt-item.is-pop { animation: ex-beat .45s ease-out; }
 .l2-scene > .mt-score { z-index: 4; display: grid; place-items: center; font-size: 1.2cqw; }
 .l2-scene > .mt-score.is-win { background: #dcfce7; box-shadow: 0 0 0 .3cqw #22c55e; }
+/* 13-dars 2-bosqich: urug' idishlari */
+.l2-scene > .ug-bowl { z-index: 4; border-radius: 45%; transition: transform .2s cubic-bezier(.2,.8,.2,1.4), box-shadow .2s, background .2s; }
+.l2-scene > .ug-bowl:hover, .l2-scene > .ug-bowl:focus-visible { transform: translateY(-4px) scale(1.06); background: rgba(255,255,255,.18) !important; box-shadow: 0 0 0 .3cqw #fff, 0 0 1.4cqw rgba(255,178,26,.7); outline: none; }
+.l2-scene > .ug-bowl.is-used { box-shadow: 0 0 0 .3cqw #22c55e, 0 0 1.4cqw rgba(34,197,94,.6); }
+.l2-scene > .ug-bowl.is-pop { animation: ex-beat .5s ease-out; }
+.l2-scene > .ug-bowl.is-wrong { animation: match-shake .4s ease; box-shadow: 0 0 0 .35cqw #ff4d4d; }
+.l2-scene > .ug-mark { position: absolute; z-index: 3; border-radius: 40%; pointer-events: none; opacity: 0; transition: opacity .4s, box-shadow .4s; }
+.l2-scene > .ug-mark.is-on { opacity: 1; background: rgba(255,240,150,.22) !important; box-shadow: 0 0 0 .35cqw #ffb21a, 0 0 2cqw rgba(255,213,74,.95); animation: ug-glow 1.6s ease-in-out infinite; }
+.l2-scene > .ug-mark::after { content: attr(data-label); position: absolute; left: 50%; top: -1.2cqw; transform: translateX(-50%); white-space: nowrap; padding: .15cqw .7cqw; border-radius: 99px; background: #fff; color: #14532d; font-weight: 900; font-size: 1cqw; line-height: 1.4; box-shadow: 0 .2cqw .6cqw rgba(0,0,0,.25); }
+.l2-scene > .ug-mark[data-part="tumshuq"]::after { top: auto; bottom: -1.2cqw; }
+.l2-scene > .ug-mark[data-part="tikan"]::after { top: 55%; left: -1cqw; transform: none; }
+@keyframes ug-glow { 50% { box-shadow: 0 0 0 .3cqw #22c55e, 0 0 2.4cqw rgba(34,197,94,.8); } }
+.l2-scene > .ug-start { z-index: 4; font-size: 1.35cqw; padding: 0; display: grid; place-items: center; }
+.l2-scene > .ug-score { z-index: 4; display: grid; place-items: center; font-size: 1.2cqw; }
 @media (max-width: 600px) {
   .lesson-intro-screen { padding: 6px; }
   .lesson-intro-art { width: min(100%, calc((100vh - 12px) * 1.7779)); }
