@@ -4244,6 +4244,140 @@ document.addEventListener("DOMContentLoaded", () => {
     startBtn.addEventListener("click", start);
   });
 
+  // 13-dars 3-bosqich: «Bilim charxpalagi» — aylanadigan g'ildirak, 30 soniyalik taymer, 2 jamoa
+  document.querySelectorAll(".cw-wheel").forEach((wheel) => {
+    const scene = wheel.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const spin = scene.querySelector(".cw-spin");
+    const panel = scene.querySelector(".cw-panel");
+    const catEl = panel.querySelector(".cw-cat"), timerEl = panel.querySelector(".cw-timer"), qEl = panel.querySelector(".cw-q"), optsEl = panel.querySelector(".cw-opts"), footEl = panel.querySelector(".cw-foot");
+    const teams = Array.from(scene.querySelectorAll(".cw-team"));
+    const scores = Array.from(scene.querySelectorAll(".cw-score"));
+    const confBox = scene.querySelector(".cw-confetti");
+    const TEAM = ["🌾 «Bug‘doy»", "🍚 «Guruch»"];
+    const ROUNDS = 8;
+    // sektorlar soat yo'nalishida, tepadagi ko'rsatkichdan boshlab (har biri 60°)
+    const CATS = [
+      { name: "💡 Foydasini tushuntir", q: [["Guruchdan qanday taom tayyorlanadi?", "Palov va shirguruch", "Non va pechenye", "Kompot"], ["Bug‘doydan nima olinadi?", "Un — undan non yopiladi", "Yog‘", "Shakar"], ["Kungaboqar urug‘idan nima olinadi?", "O‘simlik yog‘i", "Un", "Sut"]] },
+      { name: "🔍 O‘xshashini top", q: [["Qaysi don bug‘doyga o‘xshaydi?", "Arpa", "Loviya", "Yong‘oq"], ["Tariqqa o‘xshash mayda, yumaloq don qaysi?", "Ko‘knor urug‘i", "Qovoq urug‘i", "No‘xat"], ["Loviyaga o‘xshash dukkakli don qaysi?", "No‘xat", "Guruch", "Tariq"]] },
+      { name: "⚖️ Farqini top", q: [["Kungaboqar urug‘i qovoq urug‘idan nimasi bilan farq qiladi?", "Rangi qora, qovoq urug‘i esa oq", "Hech qanday farqi yo‘q", "Kungaboqar urug‘i kattaroq"], ["Guruch va grechkaning farqi nimada?", "Guruch oq, grechka jigarrang", "Ikkalasi ham qizil", "Grechka suyuq"], ["Tariq va loviyaning farqi?", "Tariq mayda va sariq, loviya katta", "Tariq katta, loviya mayda", "Farqi yo‘q"]] },
+      { name: "🍞 Hayot bilan bog‘la", q: [["Non qaysi dondan tayyorlanadi?", "Bug‘doy unidan", "Guruchdan", "Loviyadan"], ["Qishda qushlarni nima bilan boqamiz?", "Urug‘ va donlar bilan", "Konfet bilan", "Hech narsa bermaymiz"], ["Yog‘ qaysi urug‘dan olinadi?", "Kungaboqar urug‘idan", "Tariqdan", "Guruchdan"]] },
+      { name: "⏱ Tezkor javob", q: [["Tariq qanday rangda?", "Sariq", "Qora", "Ko‘k"], ["Grechka qanday rangda?", "Jigarrang", "Oq", "Yashil"], ["Guruch qanday rangda?", "Oq", "Qizil", "Binafsha"]] },
+      { name: "🗣 Nomini ayt", q: [["Oq, cho‘zinchoq, palovga solinadigan don — ?", "Guruch", "Tariq", "Arpa"], ["Qizil yoki oq, buyraksimon dukkakli don — ?", "Loviya", "Bug‘doy", "Grechka"], ["Sariq, mayda, yumaloq don — ?", "Tariq", "Guruch", "Loviya"]] }
+    ];
+    const decks = CATS.map(() => []);
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    let g, rot = 0, timer = null, busy = false;
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🌾", "🍚", "⭐", "🏆", "🎉"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s);
+        setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function render() {
+      scores.forEach((s, i) => { s.textContent = (i ? "🍚 " : "🌾 ") + g.pts[i] + " ball"; });
+      teams.forEach((t, i) => t.classList.toggle("is-turn", !g.over && i === g.turn));
+    }
+    function newGame() {
+      g = { turn: 0, round: 0, pts: [0, 0], over: false };
+      panel.classList.add("hidden");
+      spin.querySelector("span").textContent = "▶ Aylantir";
+      render();
+    }
+    function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+    function endTurn(msg) {
+      stopTimer();
+      busy = false;
+      g.round++;
+      optsEl.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      if (g.round >= ROUNDS) {
+        g.over = true;
+        const [a, b] = g.pts;
+        const win = a === b ? "🤝 Durang! Ikkala jamoa ham zo‘r!" : "🏆 G‘olib — " + TEAM[a > b ? 0 : 1] + " jamoasi!";
+        footEl.innerHTML = "";
+        const again = document.createElement("button");
+        again.type = "button"; again.textContent = "↻ Yangi o‘yin";
+        again.addEventListener("click", newGame);
+        footEl.appendChild(again);
+        feedback.textContent = msg + " " + win + " (" + a + " : " + b + ")";
+        spin.querySelector("span").textContent = "↻ Yangi o‘yin";
+        confetti(34);
+        render();
+        return;
+      }
+      g.turn = 1 - g.turn;
+      render();
+      footEl.textContent = "➡ Navbat: " + TEAM[g.turn] + " jamoasi — «▶ Aylantir»ni bosing!";
+      feedback.textContent = msg + " Endi " + TEAM[g.turn] + " jamoasi aylantiradi.";
+    }
+    function ask(ci) {
+      const cat = CATS[ci];
+      if (!decks[ci].length) decks[ci] = shuffle(cat.q);
+      const [q, right, ...wrong] = decks[ci].pop();
+      panel.classList.remove("hidden");
+      catEl.textContent = cat.name + " · " + TEAM[g.turn];
+      qEl.textContent = q;
+      footEl.textContent = (g.round + 1) + "-raund / " + ROUNDS;
+      optsEl.innerHTML = "";
+      shuffle([right].concat(wrong)).forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = t;
+        b.addEventListener("click", () => {
+          if (!busy) return;
+          if (t === right) {
+            b.classList.add("is-right");
+            g.pts[g.turn]++;
+            endTurn("✅ To‘g‘ri! " + TEAM[g.turn] + " jamoasiga +1 ball.");
+          } else {
+            b.classList.add("is-wrong");
+            optsEl.querySelectorAll("button").forEach((x) => { if (x.textContent === right) x.classList.add("is-right"); });
+            endTurn("❌ Afsus, to‘g‘ri javob: «" + right + "».");
+          }
+        });
+        optsEl.appendChild(b);
+      });
+      let left = 30;
+      timerEl.textContent = "⏱ " + left;
+      timerEl.classList.remove("is-low");
+      feedback.textContent = cat.name + ": " + q + " (30 soniya)";
+      timer = setInterval(() => {
+        left--;
+        timerEl.textContent = "⏱ " + left;
+        timerEl.classList.toggle("is-low", left <= 10);
+        if (left <= 0) {
+          optsEl.querySelectorAll("button").forEach((x) => { if (x.textContent === right) x.classList.add("is-right"); });
+          endTurn("⏰ Vaqt tugadi! To‘g‘ri javob: «" + right + "».");
+        }
+      }, 1000);
+    }
+    spin.addEventListener("click", () => {
+      if (g.over) { newGame(); feedback.textContent = "↻ Yangi o‘yin! " + TEAM[0] + " jamoasi boshlaydi."; return; }
+      if (busy) { feedback.textContent = "⏳ Avval savolga javob bering!"; return; }
+      busy = true;
+      panel.classList.add("hidden");
+      const ci = Math.floor(Math.random() * CATS.length);
+      const center = 30 + ci * 60, jitter = (Math.random() - 0.5) * 40;
+      const cur = ((rot % 360) + 360) % 360;
+      rot += (360 - cur) + 360 * 4 + (360 - center) + jitter;
+      wheel.style.transform = "rotate(" + rot + "deg)";
+      spin.classList.add("is-spinning");
+      feedback.textContent = "🎡 Charxpalak aylanmoqda… " + TEAM[g.turn] + " jamoasi, tayyor turing!";
+      setTimeout(() => { spin.classList.remove("is-spinning"); ask(ci); }, 3300);
+    });
+    teams.forEach((t, i) => t.addEventListener("click", () => {
+      feedback.textContent = TEAM[i] + " jamoasi: " + g.pts[i] + " ball." + (g.over ? "" : i === g.turn ? " Hozir sizning navbatingiz!" : " Navbatingizni kuting.");
+    }));
+    // sahifadan chiqilganda taymer to'xtaydi
+    new MutationObserver(() => { if (page.classList.contains("hidden") && timer) { stopTimer(); busy = false; panel.classList.add("hidden"); feedback.textContent = feedback.dataset.hint; } }).observe(page, { attributes: true, attributeFilter: ["class"] });
+    newGame();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
