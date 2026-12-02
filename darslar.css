@@ -1171,6 +1171,9 @@ body.lesson-problem-active .topbar { display: none; }
 .es-res.is-ok { color: #15803d; } .es-res.is-bad { color: #b91c1c; }
 .es-go { margin-left: auto; border: 0; border-radius: 99px; padding: .6cqw 1.6cqw; background: linear-gradient(#a78bfa, #7c3aed); color: #fff; font: inherit; font-weight: 900; font-size: 1.3cqw; cursor: pointer; box-shadow: 0 .25cqw 0 #5b21b6; }
 
+/* 13-dars 8-bosqich: o'zini baholash katakchalariga belgi */
+[data-l2-page="203_9"] .l2-scene > .l2-check.is-checked::before { content: "✔"; position: absolute; left: .55cqw; top: 50%; transform: translateY(-50%); color: #16a34a; font-weight: 900; font-size: 1.7cqw; text-shadow: 0 0 .3cqw #fff; animation: ex-beat .4s ease-out; }
+
 @media (max-width: 600px) {
   .lesson-intro-screen { padding: 6px; }
   .lesson-intro-art { width: min(100%, calc((100vh - 12px) * 1.7779)); }
