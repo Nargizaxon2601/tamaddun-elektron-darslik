@@ -2418,3 +2418,8 @@ button.map-station { cursor: pointer; }
   .quarter-content-heading > span { font-size: 40px; }
   .map-station { min-height: 82px; padding: 14px; }
 }
+/* 2-chorak xaritasi */
+.q2-map-talk { border-radius: 40%; }
+.q2-map-talk:hover, .q2-map-talk:focus-visible { box-shadow: 0 0 0 5px rgba(255,178,26,.65), 0 5px 20px #18375a60; }
+.q2-map-station.is-open { border-color: rgba(255,255,255,.85); animation: q2-glow 1.8s ease-in-out infinite; }
+@keyframes q2-glow { 50% { box-shadow: 0 0 0 5px rgba(255,215,0,.75), 0 0 22px rgba(255,215,0,.8); } }
