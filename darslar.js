@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lesson2Pages = () => Array.from(document.querySelectorAll("[data-l2-page]"));
   const lessonOf = (page) => Number(page.dataset.lesson || 2);
   const lessonPages = (L) => lesson2Pages().filter((page) => lessonOf(page) === L);
-  const LESSON_TITLES = { 2: "Qog‘oz varag‘i bilan ishlash", 3: "Manzara yaratamiz: Uycha va daraxtlar", 4: "Manzara yaratamiz: To‘lqinlar uzra suzayotgan kemacha", 5: "Manzara yaratamiz: Kamalak ranglari" };
+  const LESSON_TITLES = { 2: "Qog‘oz varag‘i bilan ishlash", 3: "Manzara yaratamiz: Uycha va daraxtlar", 203: "Urug‘ va yormalardan yasalgan tipratikan", 4: "Manzara yaratamiz: To‘lqinlar uzra suzayotgan kemacha", 5: "Manzara yaratamiz: Kamalak ranglari" };
   const safetyScreens = () => Array.from(document.querySelectorAll("[data-safety-page]"));
   const hasSafetyScreen = () => safetyScreens().length > 0;
   const hideSafetyScreen = () => safetyScreens().forEach((screen) => screen.classList.add("hidden"));
@@ -2592,7 +2592,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const feedback = page.querySelector(".l2-feedback");
     const scoreEl = scene.querySelector(".scene-hunt-score") || document.getElementById("sceneHuntScore");
     const shapes = Array.from(scene.querySelectorAll(".scene-shape"));
-    const ALL_TYPES = { circle: "doira", tri: "uchburchak", kvadrat: "kvadrat", rect: "to‘g‘ri to‘rtburchak", trap: "trapetsiya" };
+    const ALL_TYPES = Object.assign({ circle: "doira", tri: "uchburchak", kvadrat: "kvadrat", rect: "to‘g‘ri to‘rtburchak", trap: "trapetsiya" }, JSON.parse(scene.dataset.huntTypes || "{}"));
     const TYPES = {};
     Object.keys(ALL_TYPES).forEach((t) => { if (shapes.some((s) => s.dataset.type === t)) TYPES[t] = ALL_TYPES[t]; });
     const seen = new Set();
@@ -2605,7 +2605,7 @@ document.addEventListener("DOMContentLoaded", () => {
       game.found = new Set();
       clearMarks();
       hunt.textContent = "Toping: " + TYPES[type] + " (0/" + total + ")";
-      feedback.textContent = "🔎 Manzaradagi hamma " + TYPES[type] + "larni toping! Jami " + total + " ta.";
+      feedback.textContent = scene.dataset.huntAsk ? scene.dataset.huntAsk.replace("{t}", TYPES[type]).replace("{n}", total) : "🔎 Manzaradagi hamma " + TYPES[type] + "larni toping! Jami " + total + " ta.";
     }
     function startGame() {
       const order = Object.keys(TYPES).sort(() => Math.random() - 0.5);
@@ -2634,7 +2634,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (game.found.size < total) { feedback.textContent = "✅ To‘g‘ri! " + s.dataset.say + " Yana " + (total - game.found.size) + " ta qoldi."; return; }
       game.t++;
       if (game.t >= game.order.length) {
-        feedback.textContent = "🏆 Barakalla! Manzaradagi hamma shakllarni topdingiz! Xatolar: " + game.miss + ". Endi → tugmasi bilan davom eting.";
+        feedback.textContent = (scene.dataset.huntDone || "🏆 Barakalla! Manzaradagi hamma shakllarni topdingiz!") + " Xatolar: " + game.miss + ". Endi → tugmasi bilan davom eting.";
         hunt.textContent = "↻ Yana o‘ynash";
         hunt.classList.remove("is-running");
         game = null;
