@@ -4588,6 +4588,144 @@ document.addEventListener("DOMContentLoaded", () => {
     newGame();
   });
 
+  // 13-dars 7-bosqich: «Ustalar estafetasi» — 4 bekat, 2 jamoa navbat bilan, ball va g'olib
+  document.querySelectorAll(".es-panel").forEach((panel) => {
+    const scene = panel.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const stations = Array.from(scene.querySelectorAll(".es-station"));
+    const teams = Array.from(scene.querySelectorAll(".es-team"));
+    const scores = Array.from(scene.querySelectorAll(".es-score"));
+    const ticks = Array.from(scene.querySelectorAll(".es-tick"));
+    const cup = scene.querySelector(".es-cup"), winEl = scene.querySelector(".es-winner");
+    const confBox = scene.querySelector(".es-confetti");
+    const headEl = panel.querySelector(".es-head"), qEl = panel.querySelector(".es-q"), bodyEl = panel.querySelector(".es-body"), footEl = panel.querySelector(".es-foot");
+    const TEAM = ["🌾 «Bug‘doy»", "🍚 «Guruch»"];
+    const ST = ["1-bekat: Materialni tanla", "2-bekat: Tartibni top", "3-bekat: Usta xatosini top", "4-bekat: Xavfsizlik bilimdoni"];
+    const GOOD = ["🌰 Grechka", "🌼 Tariq", "🧴 PVA yelimi", "🖌️ Mo‘yqalam", "📄 Karton", "🦔 Andoza", "🍂 Barglar", "🌿 Mox", "🧻 Qog‘oz sochiq"];
+    const BAD = ["🍬 Konfet", "🧱 G‘isht", "🧊 Muz", "🪡 Igna", "🍫 Shokolad", "🥛 Sut", "⚽ To‘p"];
+    const STEPS = ["Andozani tayyorlash", "Orqa qismiga yelim surtish", "Grechkani joylashtirish", "Tumshuq va oyoqchalarni tariqdan yasash", "Atrofini barg va mox bilan bezash", "Quritib, ortiqcha urug‘larni silkitish"];
+    const MISTAKES = [
+      ["😬 Usta grechkani yelim surtmasdan sepdi — urug‘lar to‘kilib ketdi. Qanday tuzatamiz?", "Avval yelim surtib, keyin urug‘ sepamiz", "Urug‘larni ko‘proq sepamiz", "Urug‘larni suv bilan ho‘llaymiz"],
+      ["😬 Usta tipratikanning tikanlarini sariq tariqdan yasadi. Xato qayerda?", "Tikanlar jigarrang grechkadan bo‘lishi kerak", "Tikanlar umuman kerak emas", "Tikanlarni konfetdan yasash kerak"],
+      ["😬 Usta butun rasmga birdaniga yelim surtdi — yelim qurib qoldi. To‘g‘risi qanday?", "Yelimni kichik qismlarga surtib ishlash", "Yelimni yana ko‘proq surtish", "Yelimni umuman surtmaslik"],
+      ["😬 Usta ish qurimasdan silkitdi — urug‘lar ko‘chib ketdi. Nima qilish kerak edi?", "Quriguncha kutib, keyin silkitish", "Kuchliroq silkitish", "Ishni suvga botirish"]
+    ];
+    const SAFETY = [
+      ["🛡 Urug‘larni og‘izga solish mumkinmi?", "Yo‘q, urug‘larni og‘izga solmaymiz", "Ha, mazali bo‘lsa mumkin", "Faqat tariqni mumkin"],
+      ["🛡 PVA yelimi bilan qanday ishlaymiz?", "Ehtiyotkorlik bilan, oz-ozdan surtamiz", "Yelimni ko‘zga yaqin tutamiz", "Yelimni stolga to‘kib o‘ynaymiz"],
+      ["🛡 Ish tugagach nima qilamiz?", "Qo‘llarimizni sovun bilan yuvamiz", "Darhol ovqatlanamiz", "Qo‘limizni kiyimga artamiz"],
+      ["🛡 Stolga to‘kilgan urug‘larni nima qilamiz?", "Yig‘ishtirib, joyini tozalaymiz", "Polga supurib tashlaymiz", "Og‘zimizga solamiz"]
+    ];
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    let g, pool = {};
+    function take(key, arr) { if (!pool[key] || !pool[key].length) pool[key] = shuffle(arr); return pool[key].pop(); }
+    function render() {
+      scores.forEach((s, i) => { s.textContent = (i ? "🍚 " : "🌾 ") + g.pts[i] + " ball"; });
+      teams.forEach((t, i) => t.classList.toggle("is-turn", !g.over && i === g.turn));
+      stations.forEach((s, i) => { s.classList.toggle("is-current", !g.over && i === g.st); s.classList.toggle("is-done", i < g.st || g.over); });
+      ticks.forEach((t, i) => t.classList.toggle("is-on", i < g.st || g.over));
+      cup.classList.toggle("is-win", g.over);
+      winEl.classList.toggle("hidden", !g.over);
+    }
+    function newGame() {
+      g = { st: 0, turn: 0, pts: [0, 0], over: false, open: false };
+      panel.classList.add("hidden");
+      winEl.textContent = "";
+      render();
+    }
+    function btn(text, cls, fn, parent) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (cls) b.className = cls; b.addEventListener("click", fn); (parent || bodyEl).appendChild(b); return b; }
+    function result(ok, msg) {
+      if (ok) g.pts[g.turn]++;
+      bodyEl.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      footEl.innerHTML = "";
+      const last = g.st === 3 && g.turn === 1;
+      const line = (ok ? "✅ To‘g‘ri! " + TEAM[g.turn] + " jamoasiga +1 ball. " : "❌ Afsus! ") + msg;
+      const p = document.createElement("span"); p.className = "es-res " + (ok ? "is-ok" : "is-bad"); p.textContent = line; footEl.appendChild(p);
+      btn(last ? "🏆 Natijani ko‘rish" : "➡ Davom etish", "es-go", next, footEl);
+      feedback.textContent = line;
+      render();
+    }
+    function next() {
+      panel.classList.add("hidden"); g.open = false;
+      if (g.turn === 0) g.turn = 1; else { g.turn = 0; g.st++; }
+      if (g.st > 3) return finish();
+      render();
+      feedback.textContent = "➡ Navbat: " + TEAM[g.turn] + " jamoasi — " + ST[g.st] + ". Bekatni bosing!";
+    }
+    function finish() {
+      g.over = true;
+      const [a, b] = g.pts;
+      winEl.textContent = a === b ? "🤝 Durang!" : (a > b ? "🌾 Bug‘doy" : "🍚 Guruch");
+      render();
+      for (let i = 0; i < 36; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🏆", "🌾", "🍚", "⭐", "🎉", "🦔"][i % 6];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+      feedback.textContent = (a === b ? "🤝 Durang! Ikkala jamoa ham haqiqiy usta!" : "🏆 G‘olib — " + TEAM[a > b ? 0 : 1] + " jamoasi!") + " (" + a + " : " + b + ") Yangi o‘yin uchun kubokni bosing.";
+    }
+    function open() {
+      g.open = true;
+      panel.classList.remove("hidden");
+      headEl.textContent = ST[g.st] + " · " + TEAM[g.turn] + " jamoasi";
+      bodyEl.innerHTML = ""; footEl.innerHTML = ""; bodyEl.className = "es-body";
+      if (g.st === 0) {
+        const right = shuffle(GOOD).slice(0, 3), wrong = shuffle(BAD).slice(0, 3), picked = new Set();
+        qEl.textContent = "🧺 Tipratikan yasash uchun kerakli 3 ta materialni tanlang, so‘ng «✔ Tekshirish»ni bosing!";
+        bodyEl.classList.add("is-grid");
+        shuffle(right.concat(wrong)).forEach((m) => {
+          const b = btn(m, "", () => { if (picked.has(m)) picked.delete(m); else picked.add(m); b.classList.toggle("is-pick", picked.has(m)); });
+        });
+        btn("✔ Tekshirish", "es-go", () => {
+          if (!picked.size) { feedback.textContent = "🤔 Avval materiallarni tanlang!"; return; }
+          bodyEl.querySelectorAll("button").forEach((b) => { const ok = right.includes(b.textContent); if (ok) b.classList.add("is-right"); else if (b.classList.contains("is-pick")) b.classList.add("is-wrong"); });
+          const ok = right.every((r) => picked.has(r)) && picked.size === 3;
+          result(ok, ok ? "Barcha kerakli materiallar topildi." : "Kerakli materiallar: " + right.join(", ") + ".");
+        }, footEl);
+      } else if (g.st === 1) {
+        const start = Math.floor(Math.random() * 3), seq = STEPS.slice(start, start + 4);
+        let n = 0, miss = 0;
+        qEl.textContent = "📋 Bu 4 ta ish bosqichini to‘g‘ri ketma-ketlikda bosing! (Xato bo‘lsa, ball berilmaydi)";
+        bodyEl.classList.add("is-grid");
+        shuffle(seq).forEach((s) => {
+          const b = btn(s, "", () => {
+            if (b.classList.contains("is-right")) return;
+            if (s === seq[n]) { n++; b.classList.add("is-right"); b.dataset.n = n; b.textContent = n + ". " + s; if (n === 4) result(miss === 0, miss ? "Tartib: " + seq.join(" → ") + "." : "Ketma-ketlik to‘g‘ri tuzildi."); }
+            else { miss++; b.classList.remove("is-wrong"); void b.offsetWidth; b.classList.add("is-wrong"); feedback.textContent = "🤔 Bu " + (n + 1) + "-qadam emas! Yana o‘ylab ko‘ring."; }
+          });
+        });
+      } else {
+        const [q, right, ...wrong] = g.st === 2 ? take("m", MISTAKES) : take("s", SAFETY);
+        qEl.textContent = q;
+        shuffle([right].concat(wrong)).forEach((t) => {
+          const b = btn(t, "", () => {
+            if (t === right) { b.classList.add("is-right"); result(true, "«" + right + "»."); }
+            else { b.classList.add("is-wrong"); bodyEl.querySelectorAll("button").forEach((x) => { if (x.textContent === right) x.classList.add("is-right"); }); result(false, "To‘g‘ri javob: «" + right + "»."); }
+          });
+        });
+      }
+      feedback.textContent = ST[g.st] + " — " + TEAM[g.turn] + " jamoasi javob beradi.";
+    }
+    stations.forEach((s, i) => s.addEventListener("click", () => {
+      if (g.over) { feedback.textContent = "🏁 Estafeta tugadi! Yangi o‘yin uchun kubokni bosing."; return; }
+      if (i !== g.st) { feedback.textContent = (i < g.st ? "✅ " + ST[i] + " — bajarildi. " : "⏳ Hali erta! ") + "Hozir " + ST[g.st] + ", " + TEAM[g.turn] + " jamoasi navbati."; return; }
+      if (g.open) { feedback.textContent = "👉 Avval ochiq topshiriqni bajaring!"; return; }
+      open();
+    }));
+    teams.forEach((t, i) => t.addEventListener("click", () => {
+      feedback.textContent = TEAM[i] + " jamoasi: " + g.pts[i] + " ball." + (g.over ? "" : i === g.turn ? " Hozir sizning navbatingiz — " + ST[g.st] + " bekatini bosing!" : " Navbatingizni kuting.");
+    }));
+    cup.addEventListener("click", () => {
+      if (g.over) { newGame(); feedback.textContent = "↻ Yangi estafeta! " + TEAM[0] + " jamoasi 1-bekatdan boshlaydi."; return; }
+      feedback.textContent = "🏆 Kubok g‘olib jamoaga! Hozir: " + TEAM[0] + " " + g.pts[0] + " — " + g.pts[1] + " " + TEAM[1] + ".";
+    });
+    newGame();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
