@@ -408,7 +408,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("adventureSubtitle").textContent = course.grade + "-sinf · Xarita hududini tanlang";
 
     const hotspots = course.quarters.map((quarter) => {
-      const count = course.lessons.filter((lesson) => lesson.quarterId === quarter.id).length;
+      const count = course.lessons.filter((lesson) => lesson.quarterId === quarter.id).length +
+        (course.name === "Texnologiya" ? [...new Set(lesson2Pages().map(lessonOf))].filter((L) => (quarter.number === 1 ? L < 100 && L > 1 : Math.floor(L / 100) === quarter.number)).length : 0);
       const countLabel = count
         ? '<span class="map-hotspot-count">' + count + ' ta dars</span>'
         : "";
@@ -433,6 +434,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const quarter = activeMapCourse.quarters[activeQuarter];
     const lessons = activeMapCourse.lessons.filter((lesson) => lesson.quarterId === quarter.id);
     const isFirstTechnologyQuarter = activeMapCourse.name === "Texnologiya" && quarter.number === 1;
+    // 2–4-chorak darslari sahifalari data-lesson="201", "202"… (chorak*100 + dars raqami) bilan belgilanadi
+    const pageLessons = activeMapCourse.name === "Texnologiya" && quarter.number > 1
+      ? [...new Set(lesson2Pages().map(lessonOf))].filter((L) => Math.floor(L / 100) === quarter.number).sort((a, b) => a - b)
+      : [];
     $("quarterMapHeading").className = "adventure-heading map-heading " + quarter.palette;
     $("quarterMapTitle").textContent = quarter.number + "-chorak — " + quarter.name;
     $("quarterMapDescription").textContent = isFirstTechnologyQuarter
@@ -488,6 +493,11 @@ document.addEventListener("DOMContentLoaded", () => {
           '<div class="quarter-content-heading"><span>' + quarter.icon + '</span><div><b>' +
             quarter.number + '-CHORAK</b><h2>' + quarter.name + '</h2></div></div>' +
           '<div class="quarter-destinations"><h3>Dars manzillari</h3>' +
+            (pageLessons.length
+              ? pageLessons.map((L) => '<button class="map-station is-open" data-lesson2="' + L + '"><span class="station-icon">📍</span>' +
+                  '<span class="station-copy"><strong>' + (L % 100) + '-dars' + (LESSON_TITLES[L] ? ': ' + LESSON_TITLES[L] : '') + '</strong>' +
+                  '<small>Mavjud · ' + lessonPages(L).length + ' ta sahifa · ochish mumkin</small></span><span class="station-arrow">→</span></button>').join("")
+              : "") +
             (lessons.length
               ? lessons.map((lesson) => {
                   const done = finishedLessons.has(lesson.id);
@@ -498,7 +508,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     (done ? "Bajarilgan" : "Mavjud · ochish mumkin") +
                     '</small></span><span class="station-arrow">→</span></button>';
                 }).join("")
-              : '<p class="quarter-empty">Bu hudud uchun dars kontenti hali mavjud emas.</p>') +
+              : (pageLessons.length ? "" : '<p class="quarter-empty">Bu hudud uchun dars kontenti hali mavjud emas.</p>')) +
             '<div class="map-station is-pending"><span class="station-icon">✨</span>' +
               '<span class="station-copy"><strong>Yangi manzil</strong>' +
               '<small>Kontent tayyorlanmoqda</small></span></div>' +
@@ -506,6 +516,9 @@ document.addEventListener("DOMContentLoaded", () => {
         '</div>';
       document.querySelectorAll("[data-lesson-id]").forEach((button) => {
         button.addEventListener("click", () => startLesson(button.dataset.lessonId));
+      });
+      document.querySelectorAll(".quarter-destinations [data-lesson2]").forEach((button) => {
+        button.addEventListener("click", () => openLessonPage(Number(button.dataset.lesson2), 0));
       });
     }
 
