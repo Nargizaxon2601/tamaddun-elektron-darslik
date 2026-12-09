@@ -1174,6 +1174,16 @@ body.lesson-problem-active .topbar { display: none; }
 /* 13-dars 8-bosqich: o'zini baholash katakchalariga belgi */
 [data-l2-page="203_9"] .l2-scene > .l2-check.is-checked::before { content: "✔"; position: absolute; left: .55cqw; top: 50%; transform: translateY(-50%); color: #16a34a; font-weight: 900; font-size: 1.7cqw; text-shadow: 0 0 .3cqw #fff; animation: ex-beat .4s ease-out; }
 
+/* Shior sahifasi */
+.l2-scene > .sh-line { z-index: 3; border-radius: 1.4cqw; transition: transform .25s cubic-bezier(.2,.8,.2,1.4), box-shadow .25s, background .25s; }
+.l2-scene > .sh-line:hover, .l2-scene > .sh-line:focus-visible { background: rgba(255,230,120,.18) !important; box-shadow: 0 0 0 .25cqw rgba(124,77,255,.45); outline: none; }
+.l2-scene > .sh-line.is-seen { box-shadow: 0 0 0 .2cqw rgba(34,197,94,.55); }
+.l2-scene > .sh-line.is-lit, .l2-scene > .sh-line.is-lit-all { background: rgba(255,214,80,.32) !important; box-shadow: 0 0 0 .3cqw #ffb703, 0 0 2.2cqw rgba(255,183,3,.9); transform: scale(1.06); }
+.l2-scene > .sh-play { z-index: 4; border: 0; border-radius: 99px; background: linear-gradient(#ff8a3d, #e85d04); color: #fff; font: inherit; font-weight: 900; font-size: 1.4cqw; cursor: pointer; box-shadow: 0 .3cqw 0 #9a3412, 0 .5cqw 1.2cqw rgba(0,0,0,.3); animation: ex-beat 1.6s ease-in-out infinite; }
+.l2-scene > .sh-play:hover, .l2-scene > .sh-play:focus-visible { filter: brightness(1.08); outline: none; }
+.l2-scene > .sh-score { z-index: 4; display: grid; place-items: center; font-size: 1.2cqw; }
+.l2-scene > .sh-score.is-win { background: #dcfce7; box-shadow: 0 0 0 .3cqw #22c55e; }
+
 @media (max-width: 600px) {
   .lesson-intro-screen { padding: 6px; }
   .lesson-intro-art { width: min(100%, calc((100vh - 12px) * 1.7779)); }

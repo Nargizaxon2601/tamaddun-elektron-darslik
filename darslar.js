@@ -4726,6 +4726,51 @@ document.addEventListener("DOMContentLoaded", () => {
     newGame();
   });
 
+  // Shior sahifasi: qatorlarni bosib yoritish va «▶ Birga aytamiz» — qatorlar navbat bilan yonadi
+  document.querySelectorAll(".sh-play").forEach((play) => {
+    const scene = play.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const lines = Array.from(scene.querySelectorAll(".sh-line"));
+    const score = scene.querySelector(".sh-score");
+    const confBox = scene.querySelector(".sh-confetti");
+    const seen = new Set();
+    let timers = [];
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["⭐", "❄️", "🎉", "💡", "🕊️"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function light(l) { lines.forEach((x) => x.classList.remove("is-lit")); if (l) { void l.offsetWidth; l.classList.add("is-lit"); } }
+    function mark(l) {
+      seen.add(l); l.classList.add("is-seen");
+      score.textContent = (seen.size === lines.length ? "✅ " : "📣 ") + seen.size + " / " + lines.length;
+      score.classList.toggle("is-win", seen.size === lines.length);
+    }
+    lines.forEach((l) => l.addEventListener("click", () => {
+      timers.forEach(clearTimeout); timers = [];
+      light(l); mark(l);
+      feedback.textContent = l.dataset.say + (seen.size === lines.length ? " 🎉 Shiorning hamma qatorini o‘qidingiz! Endi «▶ Birga aytamiz»ni bosing!" : "");
+    }));
+    play.addEventListener("click", () => {
+      timers.forEach(clearTimeout); timers = [];
+      lines.forEach((l, i) => timers.push(setTimeout(() => { light(l); mark(l); feedback.textContent = "📣 " + l.dataset.chant; }, i * 1600)));
+      timers.push(setTimeout(() => {
+        light(null); lines.forEach((l) => l.classList.add("is-lit-all"));
+        setTimeout(() => lines.forEach((l) => l.classList.remove("is-lit-all")), 2200);
+        confetti(30);
+        feedback.textContent = page.dataset.shDone || "🎉 Barakalla!";
+      }, lines.length * 1600));
+      feedback.textContent = "📣 Tayyormisiz? Hammamiz birga, baland ovozda!";
+    });
+    new MutationObserver(() => { if (page.classList.contains("hidden")) { timers.forEach(clearTimeout); timers = []; light(null); } }).observe(page, { attributes: true, attributeFilter: ["class"] });
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
