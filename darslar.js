@@ -4771,6 +4771,94 @@ document.addEventListener("DOMContentLoaded", () => {
     new MutationObserver(() => { if (page.classList.contains("hidden")) { timers.forEach(clearTimeout); timers = []; light(null); } }).observe(page, { attributes: true, attributeFilter: ["class"] });
   });
 
+  // Klaster metodi: so'z kartochkalarini bulutchalarga sudrash (yoki bosib tanlab, bulutchani bosish)
+  document.querySelectorAll(".kl-cloud").forEach((c0) => {
+    const scene = c0.parentElement;
+    if (scene.dataset.klReady) return; scene.dataset.klReady = "1";
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const cards = Array.from(scene.querySelectorAll(".kl-card"));
+    const clouds = Array.from(scene.querySelectorAll(".kl-cloud"));
+    const score = scene.querySelector(".kl-score");
+    const confBox = scene.querySelector(".kl-confetti");
+    let picked = null, drag = null;
+    const placed = () => clouds.filter((c) => c.classList.contains("is-filled")).length;
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🦔", "⭐", "🌰", "🎉", "🌿"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function pick(card) {
+      picked = card;
+      cards.forEach((c) => c.classList.toggle("is-picked", c === card));
+    }
+    function drop(card, cloud) {
+      if (!card || card.classList.contains("is-used")) return;
+      if (!cloud) { feedback.textContent = "☁️ Kartochkani bulutchalardan biriga olib boring!"; return; }
+      if (cloud.classList.contains("is-filled")) { feedback.textContent = "☁️ Bu bulutcha band. Bo‘sh bulutchani tanlang!"; return; }
+      if (cloud.dataset.step !== card.dataset.step) {
+        cloud.classList.remove("is-wrong"); void cloud.offsetWidth; cloud.classList.add("is-wrong"); setTimeout(() => cloud.classList.remove("is-wrong"), 700);
+        const need = clouds.find((c) => !c.classList.contains("is-filled") && c.dataset.step === card.dataset.step);
+        feedback.textContent = "🤔 Bu bulutchaga " + cloud.dataset.step + "-qadam kerak. Ish tartibini eslang: strelkalar tepadagi chap bulutchadan boshlanib, soat mili bo‘yicha aylanadi!" + (need ? "" : "");
+        return;
+      }
+      cloud.classList.remove("is-wrong"); cloud.classList.add("is-filled");
+      cloud.querySelector(".kl-chip").textContent = card.dataset.chip;
+      card.classList.add("is-used"); card.classList.remove("is-picked"); picked = null;
+      const n = placed();
+      score.textContent = (n === clouds.length ? "✅ " : "☁️ ") + n + " / " + clouds.length;
+      score.classList.toggle("is-win", n === clouds.length);
+      if (n === clouds.length) { feedback.textContent = page.dataset.klDone; confetti(34); }
+      else feedback.textContent = "✅ " + card.dataset.step + "-qadam: " + card.dataset.say + " Endi " + (n + 1) + "-qadamni toping!";
+    }
+    function cloudAt(x, y) { return clouds.find((c) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); }
+    cards.forEach((card) => {
+      card.addEventListener("pointerdown", (e) => {
+        if (card.classList.contains("is-used")) { feedback.textContent = "✅ «" + card.dataset.chip + "» allaqachon joyida."; return; }
+        e.preventDefault();
+        const r = card.getBoundingClientRect();
+        const g = document.createElement("div");
+        g.className = "kl-ghost"; g.textContent = card.dataset.chip;
+        g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+        document.body.appendChild(g);
+        drag = { card, g, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId };
+        card.setPointerCapture && card.setPointerCapture(e.pointerId);
+        void r;
+      });
+      card.addEventListener("pointermove", (e) => {
+        if (!drag || drag.card !== card) return;
+        if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true;
+        drag.g.style.left = e.clientX + "px"; drag.g.style.top = e.clientY + "px";
+        clouds.forEach((c) => c.classList.toggle("is-hover", c === cloudAt(e.clientX, e.clientY)));
+      });
+      const end = (e) => {
+        if (!drag || drag.card !== card) return;
+        const d = drag; drag = null; d.g.remove();
+        clouds.forEach((c) => c.classList.remove("is-hover"));
+        if (d.moved) drop(card, cloudAt(e.clientX, e.clientY));
+        else { pick(card); feedback.textContent = "👉 «" + card.dataset.chip + "» tanlandi. Endi mos bulutchani bosing (yoki kartochkani sudrab olib boring)!"; }
+      };
+      card.addEventListener("pointerup", end);
+      card.addEventListener("pointercancel", (e) => { if (drag && drag.card === card) { drag.g.remove(); drag = null; } });
+    });
+    clouds.forEach((cl) => cl.addEventListener("click", () => {
+      if (cl.classList.contains("is-filled")) { feedback.textContent = "✅ " + cl.dataset.step + "-qadam: " + cl.querySelector(".kl-chip").textContent; return; }
+      if (!picked) { feedback.textContent = "☁️ Bu bulutchaga " + cl.dataset.step + "-qadam kerak. O‘ngdagi kartochkani sudrab olib keling!"; return; }
+      drop(picked, cl);
+    }));
+    scene.querySelector(".kl-restart").addEventListener("click", () => {
+      clouds.forEach((c) => { c.classList.remove("is-filled", "is-wrong"); c.querySelector(".kl-chip").textContent = ""; });
+      cards.forEach((c) => c.classList.remove("is-used", "is-picked")); picked = null;
+      score.textContent = "☁️ 0 / " + clouds.length; score.classList.remove("is-win");
+      feedback.textContent = feedback.dataset.hint;
+    });
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
