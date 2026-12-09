@@ -5137,6 +5137,110 @@ document.addEventListener("DOMContentLoaded", () => {
     reset();
   });
 
+  // 16-dars 4-bosqich: «Labirint» metodi — kerakli bo'laklarni yig'ib, archani bezash
+  document.querySelectorAll(".lb-board").forEach((board) => {
+    const scene = board.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const NS = "http://www.w3.org/2000/svg";
+    const items = Array.from(scene.querySelectorAll(".lb-item"));
+    const score = scene.querySelector(".lb-score");
+    const route = scene.querySelector(".lb-route");
+    const openBtn = scene.querySelector(".lb-open");
+    const crits = Array.from(scene.querySelectorAll(".lb-crit"));
+    const tray = board.querySelector(".lb-tray");
+    const tree = board.querySelector(".lb-tree");
+    const tscore = board.querySelector(".lb-tscore");
+    const confBox = scene.querySelector(".lb-confetti");
+    const P = {
+      cone: { name: "Konus", slot: [150, 0] },
+      star1: { name: "Yulduz", slot: [150, 34, 24] },
+      ball1: { name: "Qizil shar", slot: [116, 196], color: "#ef2b2b" },
+      ball2: { name: "Sariq shar", slot: [186, 182], color: "#ffcc1f" },
+      ball3: { name: "Qizil shar", slot: [140, 122], color: "#ef2b2b" },
+      drop: { name: "Tomchi", slot: [168, 136] },
+      star2: { name: "Yulduz", slot: [118, 156, 12] }
+    };
+    const ORDER = ["cone", "ball1", "drop", "star1", "ball2", "ball3", "star2"];
+    const WRONG = { bulut: "☁️ Bulut — ortiqcha shakl! Unga yo‘l olmaymiz.", tosh: "🪨 Toshlar — ortiqcha! Archaga kerak emas.", qubba: "🌰 Qarag‘ay qubbasi — ortiqcha shakl! Uni chetlab o‘tamiz.", qor: "❄️ Qor parchasi — ortiqcha! Archa bo‘lagi emas." };
+    let got = new Set(), placed = new Set();
+    function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); if (parent) parent.appendChild(e); return e; }
+    function starPts(cx, cy, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p.push((cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1)); } return p.join(" "); }
+    function shape(id, g, cx, cy, r) {
+      if (id === "cone") { el("polygon", { points: "150,40 62,232 238,232", fill: "#1f9d3a", stroke: "#0d6b25", "stroke-width": 3, "stroke-linejoin": "round" }, g); el("polygon", { points: "150,40 150,232 238,232", fill: "#157a2c", opacity: ".55" }, g); return; }
+      if (id.startsWith("star")) { el("polygon", { points: starPts(cx, cy, r), fill: "#ffd21f", stroke: "#e08a00", "stroke-width": 2.5, "stroke-linejoin": "round" }, g); return; }
+      if (id === "drop") { el("path", { d: `M${cx},${cy - 16} Q${cx + 13},${cy + 2} ${cx + 10},${cy + 8} A11 11 0 0 1 ${cx - 10},${cy + 8} Q${cx - 13},${cy + 2} ${cx},${cy - 16}Z`, fill: "#9b4dff", stroke: "#5b21b6", "stroke-width": 2 }, g); el("ellipse", { cx: cx - 4, cy: cy + 2, rx: 3, ry: 5, fill: "#fff", opacity: ".6" }, g); return; }
+      el("circle", { cx, cy, r: 13, fill: P[id].color, stroke: "rgba(0,0,0,.35)", "stroke-width": 2 }, g); el("circle", { cx: cx - 4, cy: cy - 4, r: 4, fill: "#fff", opacity: ".7" }, g);
+    }
+    function drawTree() {
+      tree.innerHTML = "";
+      el("ellipse", { cx: 150, cy: 240, rx: 120, ry: 14, fill: "#fff", opacity: ".9" }, tree);
+      el("rect", { x: 138, y: 228, width: 24, height: 16, rx: 3, fill: "#8b5a2b" }, tree);
+      ORDER.forEach((id) => {
+        const s = P[id].slot, g = el("g", { class: "lb-slot" + (placed.has(id) ? " is-on" : ""), "data-id": id }, tree);
+        if (placed.has(id)) { shape(id, g, s[0], s[1], s[2] || 0); return; }
+        if (id === "cone") el("polygon", { points: "150,40 62,232 238,232", fill: "rgba(255,255,255,.18)", stroke: "#fff", "stroke-width": 3, "stroke-dasharray": "8 6" }, g);
+        else if (id.startsWith("star")) el("polygon", { points: starPts(s[0], s[1], s[2]), fill: "rgba(255,255,255,.25)", stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "4 3" }, g);
+        else el("circle", { cx: s[0], cy: s[1], r: 13, fill: "rgba(255,255,255,.25)", stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "4 3" }, g);
+      });
+    }
+    function drawTray() {
+      tray.innerHTML = "";
+      ORDER.forEach((id) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "lb-piece"; b.dataset.id = id;
+        b.classList.toggle("is-used", placed.has(id)); b.classList.toggle("is-locked", !got.has(id));
+        const sv = el("svg", { viewBox: id === "cone" ? "55 32 190 206" : "0 0 40 40" }); shape(id, sv, 20, 20, 17);
+        b.appendChild(sv); const t = document.createElement("span"); t.textContent = got.has(id) ? P[id].name : "?"; b.appendChild(t);
+        b.setAttribute("aria-label", P[id].name);
+        b.addEventListener("click", () => place(id, b));
+        tray.appendChild(b);
+      });
+      tscore.textContent = placed.size + " / 7";
+    }
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🎄", "⭐", "🔴", "💜", "🎉"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function crit() { crits[0].classList.toggle("is-on", got.size === 7); crits[1].classList.toggle("is-on", got.size === 7); crits[2].classList.toggle("is-on", placed.size === 7); }
+    function place(id, b) {
+      if (placed.has(id)) { feedback.textContent = "✅ " + P[id].name + " allaqachon archada."; return; }
+      if (!got.has(id)) { b.classList.remove("is-wrong"); void b.offsetWidth; b.classList.add("is-wrong"); feedback.textContent = "🔍 Bu bo‘lak hali yig‘ilmagan. Labirintga qaytib (✕) uni toping!"; return; }
+      if (id !== "cone" && !placed.has("cone")) feedback.textContent = "💡 Odatda avval konus — archaning asosi qo‘yiladi. Mayli, davom etamiz!";
+      placed.add(id); drawTree(); drawTray(); crit();
+      if (placed.size === 7) { feedback.textContent = page.dataset.lbDone || "🏆 Archa tayyor!"; tree.classList.add("is-final"); confetti(34); }
+      else if (!(id !== "cone" && placed.size === 1)) feedback.textContent = "✨ " + P[id].name + " archaga qo‘yildi! Yana " + (7 - placed.size) + " ta bo‘lak qoldi.";
+    }
+    function open() { board.classList.remove("hidden"); drawTree(); drawTray(); feedback.textContent = got.size ? "🎄 Pastdagi yig‘gan bo‘laklaringizni bosing — ular archadagi o‘z joyiga tushadi. Avval konus!" : "🎄 Avval labirintdan bo‘laklarni yig‘ing (✕ bilan qayting), keyin archani bezaymiz."; }
+    items.forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.id;
+      if (b.dataset.ok !== "1") {
+        b.classList.remove("is-wrong"); void b.offsetWidth; b.classList.add("is-wrong");
+        setTimeout(() => b.classList.remove("is-wrong"), 700);
+        feedback.textContent = WRONG[b.dataset.kind] || "❌ Ortiqcha shakl!"; return;
+      }
+      if (got.has(id)) { feedback.textContent = "✅ " + P[id].name + " savatchada bor."; return; }
+      got.add(id); b.classList.add("is-got"); score.textContent = "🧺 " + got.size + " / 7"; crit();
+      if (got.size === 7) { route.classList.add("is-on"); openBtn.classList.add("is-ready"); feedback.textContent = "🎉 Yo‘l topildi! Barcha kerakli bo‘laklar yig‘ildi. Endi «🎄 Archani bezash» tugmasini bosing!"; confetti(16); }
+      else feedback.textContent = "👍 " + P[id].name + " savatchaga tushdi! Yana " + (7 - got.size) + " ta kerakli bo‘lakni toping.";
+    }));
+    openBtn.addEventListener("click", open);
+    board.querySelector(".lb-close").addEventListener("click", () => { board.classList.add("hidden"); feedback.textContent = feedback.dataset.hint; });
+    board.querySelector(".lb-reset").addEventListener("click", () => {
+      got = new Set(); placed = new Set();
+      items.forEach((b) => b.classList.remove("is-got", "is-wrong"));
+      route.classList.remove("is-on"); openBtn.classList.remove("is-ready"); tree.classList.remove("is-final");
+      score.textContent = "🧺 0 / 7"; crit(); board.classList.add("hidden");
+      feedback.textContent = "↻ Qaytadan boshlaymiz! " + feedback.dataset.hint;
+    });
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
