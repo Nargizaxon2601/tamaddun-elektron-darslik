@@ -1199,6 +1199,13 @@ body.lesson-problem-active .topbar { display: none; }
 .l2-scene > .kl-score { z-index: 4; display: grid; place-items: center; font-size: 1.2cqw; }
 .l2-scene > .kl-score.is-win { background: #dcfce7; box-shadow: 0 0 0 .3cqw #22c55e; }
 
+/* 14-dars 5-bosqich: zich matn ustida ingichka belgilar */
+[data-l2-page="204_5"] .l2-scene > .fold-step, [data-l2-page="204_5"] .l2-scene > .mt-item { border-radius: .6cqw; }
+[data-l2-page="204_5"] .l2-scene > .fold-step.is-done, [data-l2-page="204_5"] .l2-scene > .fold-step.is-current, [data-l2-page="204_5"] .l2-scene > .mt-item.is-ready { box-shadow: none !important; background: rgba(76,217,100,.16) !important; animation: none; }
+[data-l2-page="204_5"] .l2-scene > .fold-step.is-current { background: rgba(255,200,40,.22) !important; }
+[data-l2-page="204_5"] .l2-scene > .mt-item.is-ready::after { width: 1.5cqw; height: 1.5cqw; font-size: .9cqw; right: -.4cqw; top: -.4cqw; }
+[data-l2-page="204_5"] .l2-scene > .fold-badge { transform: scale(.75); }
+
 @media (max-width: 600px) {
   .lesson-intro-screen { padding: 6px; }
   .lesson-intro-art { width: min(100%, calc((100vh - 12px) * 1.7779)); }
