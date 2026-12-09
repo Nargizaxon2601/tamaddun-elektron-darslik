@@ -2661,6 +2661,24 @@ button.map-station { cursor: pointer; }
 [data-l2-page="206_7"] .l2-scene > .l2-check.is-checked { box-shadow: inset 0 0 0 .2cqw #22c55e; }
 [data-l2-page="206_7"] .l2-scene > .l2-check.is-checked::after, [data-l2-page="206_5"] .l2-scene > .l2-check.is-checked::after { content: "✔"; position: absolute; right: .4cqw; top: .3cqw; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; font-weight: 900; font-size: 1.1cqw; animation: ex-beat .4s ease-out; }
 
+/* 16-dars 8-bosqich: Ayiqchaga yordam ber! */
+.l2-scene > .hb-tool, .l2-scene > .hb-thumb, .l2-scene > .hb-err { z-index: 3; border-radius: 1cqw; transition: transform .2s cubic-bezier(.2,.8,.2,1.4), box-shadow .2s, background .2s, opacity .3s; }
+.l2-scene > .hb-tool:hover, .l2-scene > .hb-thumb:hover, .l2-scene > .hb-err:hover,
+.l2-scene > .hb-tool:focus-visible, .l2-scene > .hb-thumb:focus-visible, .l2-scene > .hb-err:focus-visible { transform: scale(1.05); box-shadow: 0 0 0 .25cqw #fff, 0 0 1.2cqw rgba(255,200,40,.9); outline: none; }
+.l2-scene > .hb-tool.is-yes { background: rgba(34,197,94,.15) !important; box-shadow: inset 0 0 0 .22cqw #22c55e; }
+.l2-scene > .hb-tool.is-yes::after, .l2-scene > .hb-err.is-found::after { content: "✔"; position: absolute; right: .3cqw; top: .3cqw; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; font-weight: 900; font-size: 1.1cqw; animation: ex-beat .4s ease-out; }
+.l2-scene > .hb-tool.is-no { background: rgba(255,77,77,.14) !important; box-shadow: inset 0 0 0 .22cqw #ff4d4d; }
+.l2-scene > .hb-tool.is-no::after { content: "✖"; position: absolute; right: .3cqw; top: .3cqw; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #ff4d4d; color: #fff; font-weight: 900; font-size: 1.1cqw; }
+.l2-scene > .is-wrong { animation: match-shake .4s ease; }
+.l2-scene > .hb-thumb.is-used { background: rgba(255,255,255,.62) !important; transform: none; box-shadow: none; }
+.l2-scene > .hb-slot { z-index: 3; border-radius: 1cqw; background-size: cover !important; background-position: center !important; transition: box-shadow .2s; }
+.l2-scene > .hb-slot.is-filled { box-shadow: 0 0 0 .25cqw #22c55e, 0 .3cqw .8cqw rgba(0,0,0,.2); animation: pm-pop .45s cubic-bezier(.2,.8,.2,1.4); }
+.l2-scene > .hb-err.is-found { background: rgba(255,77,77,.12) !important; box-shadow: 0 0 0 .3cqw #ff4d4d, 0 0 1.4cqw rgba(255,77,77,.7); }
+.l2-scene > .hb-err.is-okcard { box-shadow: inset 0 0 0 .22cqw #22c55e; }
+.l2-scene > .hb-done { width: 2.6cqw; height: 2.6cqw; font-size: 1.4cqw; }
+[data-l2-page="206_8"] .l2-scene > .l2-check.is-checked { box-shadow: inset 0 0 0 .2cqw #22c55e; background: rgba(76,217,100,.13) !important; }
+[data-l2-page="206_8"] .l2-scene > .l2-check.is-checked::after { content: "✔"; position: absolute; right: .3cqw; top: .2cqw; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; font-weight: 900; font-size: 1cqw; }
+
 @media (min-width: 1500px) {
   .adventure-screen { margin-top: 8px; }
   .adventure-map-board { max-width: 1440px; }

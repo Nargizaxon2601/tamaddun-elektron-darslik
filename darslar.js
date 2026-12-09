@@ -5374,6 +5374,85 @@ document.addEventListener("DOMContentLoaded", () => {
     reset();
   });
 
+  // 16-dars 8-bosqich: «Ayiqchaga yordam ber!» — jihoz tanlash, ketma-ketlik, xatoni topish
+  document.querySelectorAll(".hb-s1").forEach((s1) => {
+    const scene = s1.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const tools = Array.from(scene.querySelectorAll(".hb-tool"));
+    const need = tools.filter((t) => t.dataset.ok === "1").length;
+    const slots = Array.from(scene.querySelectorAll(".hb-slot"));
+    const thumbs = Array.from(scene.querySelectorAll(".hb-thumb"));
+    const s2 = scene.querySelector(".hb-s2");
+    const errs = Array.from(scene.querySelectorAll(".hb-err"));
+    const confBox = scene.querySelector(".hb-confetti");
+    const done = new Set();
+    let filled = 0;
+    function shake(el) { el.classList.remove("is-wrong"); void el.offsetWidth; el.classList.add("is-wrong"); setTimeout(() => el.classList.remove("is-wrong"), 600); }
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🐻‍❄️", "⭐", "☁️", "🎉", "❄️"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function taskDone(k, text) {
+      const first = !done.has(k);
+      done.add(k);
+      scene.querySelector('.hb-done[data-t="' + k + '"]').classList.add("is-on");
+      if (done.size === 3 && first) { feedback.textContent = text + " " + (page.dataset.hbDone || ""); confetti(36); }
+      else { feedback.textContent = text + (done.size < 3 ? " Bajarilgan topshiriqlar: " + done.size + " / 3." : ""); if (first) confetti(12); }
+    }
+    // 1-topshiriq
+    tools.forEach((t) => t.addEventListener("click", () => {
+      if (t.dataset.ok !== "1") { shake(t); t.classList.add("is-no"); feedback.textContent = t.dataset.say; return; }
+      t.classList.add("is-yes"); t.setAttribute("aria-pressed", "true");
+      const n = tools.filter((x) => x.classList.contains("is-yes")).length;
+      s1.textContent = (n === need ? "✅ " : "🧺 ") + n + " / " + need;
+      s1.classList.toggle("is-win", n === need);
+      if (n === need) taskDone(1, "🎉 1-topshiriq bajarildi! Barcha kerakli jihozlarni tanladingiz. Plastilin va ip bu ishda kerak emas.");
+      else feedback.textContent = t.dataset.say + " (" + n + " / " + need + ")";
+    }));
+    // 2-topshiriq
+    function put(th) {
+      if (th.classList.contains("is-used")) { feedback.textContent = "✅ Bu rasm allaqachon joyida: " + th.dataset.name + "."; return; }
+      if (filled >= slots.length) return;
+      if (Number(th.dataset.pos) !== filled) {
+        shake(th);
+        feedback.textContent = "🤔 «" + th.dataset.name + "» " + (filled + 1) + "-katakka to‘g‘ri kelmaydi. O‘ylab ko‘ring: " + (filled + 1) + "-navbatda nima qilinadi?";
+        return;
+      }
+      const slot = slots[filled];
+      slot.style.backgroundImage = "url(" + th.dataset.img + ")";
+      slot.classList.add("is-filled"); slot.setAttribute("aria-label", (filled + 1) + "-katak: " + th.dataset.name);
+      th.classList.add("is-used");
+      filled++;
+      s2.textContent = (filled === slots.length ? "✅ " : "🧩 ") + filled + " / " + slots.length;
+      s2.classList.toggle("is-win", filled === slots.length);
+      if (filled === slots.length) taskDone(2, "🎉 2-topshiriq bajarildi! Ketma-ketlik: qirqamiz → paxtani ajratamiz → yelim surtamiz → paxta yopishtiramiz → kartonga joylaymiz → bezaymiz.");
+      else feedback.textContent = "✅ " + filled + "-katak: " + th.dataset.name + ". Endi " + (filled + 1) + "-qadam rasmini toping!";
+    }
+    thumbs.forEach((th) => th.addEventListener("click", () => put(th)));
+    slots.forEach((sl, i) => sl.addEventListener("click", () => {
+      feedback.textContent = sl.classList.contains("is-filled") ? "✅ " + sl.getAttribute("aria-label") : "👇 Pastdagi kichik rasmlardan " + (filled + 1) + "-qadamni bosing — u shu yerga tushadi.";
+    }));
+    scene.querySelector(".hb-reset2").addEventListener("click", () => {
+      filled = 0;
+      slots.forEach((sl, i) => { sl.style.backgroundImage = ""; sl.classList.remove("is-filled"); sl.setAttribute("aria-label", (i + 1) + "-katak"); });
+      thumbs.forEach((th) => th.classList.remove("is-used"));
+      s2.textContent = "🧩 0 / " + slots.length; s2.classList.remove("is-win");
+      feedback.textContent = "↻ Ketma-ketlikni qaytadan tiklaymiz: pastdagi 1-qadam rasmini bosing!";
+    });
+    // 3-topshiriq
+    errs.forEach((e) => e.addEventListener("click", () => {
+      if (e.dataset.ok === "1") { e.classList.add("is-found"); taskDone(3, e.dataset.say); }
+      else { e.classList.add("is-okcard"); shake(e); feedback.textContent = e.dataset.say; }
+    }));
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
