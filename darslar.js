@@ -4913,6 +4913,171 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // 14-dars 7-bosqich: «Amaliy ustaxona» — hayvonchani tanlab, plastilin elementlarini ish maydoniga yig'ish
+  document.querySelectorAll(".pm-stage").forEach((stage) => {
+    const scene = stage.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = stage.querySelector("svg");
+    const model = svg.querySelector(".pm-model");
+    const pal = scene.querySelector(".pm-palette");
+    const joinBtn = stage.querySelector(".pm-join");
+    const label = stage.querySelector(".pm-label");
+    const animalBtns = Array.from(scene.querySelectorAll(".pm-animal"));
+    const stepBtns = Array.from(scene.querySelectorAll(".pm-step"));
+    const ticks = Array.from(scene.querySelectorAll(".pm-tick"));
+    const confBox = scene.querySelector(".pm-confetti");
+    const S = "#d6d3d1";
+    // har bir bo'lak: [id, nomi, bosqich, shakl(lar)]
+    const A = {
+      quyon: { name: "🐰 Quyoncha", done: "🐰 Quyonchamiz hosil bo‘ldi!", parts: [
+        ["body", "Katta shar — tana", 1, [["ellipse", { cx: 200, cy: 240, rx: 78, ry: 68, fill: "#fbfbfb" }]]],
+        ["head", "Kichik shar — bosh", 1, [["circle", { cx: 200, cy: 142, r: 54, fill: "#fbfbfb" }]]],
+        ["earL", "Chap quloq", 2, [["ellipse", { cx: 174, cy: 62, rx: 17, ry: 46, fill: "#fbfbfb", transform: "rotate(-10 174 62)" }], ["ellipse", { cx: 174, cy: 64, rx: 8, ry: 32, fill: "#f9a8c9", stroke: "none", transform: "rotate(-10 174 64)" }]]],
+        ["earR", "O‘ng quloq", 2, [["ellipse", { cx: 226, cy: 62, rx: 17, ry: 46, fill: "#fbfbfb", transform: "rotate(10 226 62)" }], ["ellipse", { cx: 226, cy: 64, rx: 8, ry: 32, fill: "#f9a8c9", stroke: "none", transform: "rotate(10 226 64)" }]]],
+        ["legL", "Chap oyoqcha", 3, [["ellipse", { cx: 160, cy: 300, rx: 30, ry: 16, fill: "#fbfbfb" }]]],
+        ["legR", "O‘ng oyoqcha", 3, [["ellipse", { cx: 240, cy: 300, rx: 30, ry: 16, fill: "#fbfbfb" }]]],
+        ["tail", "Dumcha", 3, [["circle", { cx: 276, cy: 250, r: 15, fill: "#fbfbfb" }]]],
+        ["eyes", "Ko‘zchalar", 5, [["circle", { cx: 181, cy: 136, r: 7, fill: "#1f1a17", stroke: "none" }], ["circle", { cx: 219, cy: 136, r: 7, fill: "#1f1a17", stroke: "none" }], ["circle", { cx: 183, cy: 134, r: 2.2, fill: "#fff", stroke: "none" }], ["circle", { cx: 221, cy: 134, r: 2.2, fill: "#fff", stroke: "none" }]]],
+        ["nose", "Pushti burun", 5, [["path", { d: "M191 152 L209 152 L200 163 Z", fill: "#f472b6", stroke: "none" }]]],
+        ["mouth", "Og‘izcha", 5, [["path", { d: "M188 170 Q194 178 200 170 Q206 178 212 170", fill: "none", stroke: "#1f1a17", "stroke-width": 2.5 }]]]
+      ] },
+      joja: { name: "🐥 Jo‘ja", done: "🐥 Jo‘jamiz hosil bo‘ldi!", parts: [
+        ["body", "Katta sariq shar — tana", 1, [["ellipse", { cx: 200, cy: 242, rx: 78, ry: 68, fill: "#fcd34d" }]]],
+        ["head", "Kichik sariq shar — bosh", 1, [["circle", { cx: 200, cy: 146, r: 54, fill: "#fcd34d" }]]],
+        ["wingL", "Chap qanotcha", 2, [["ellipse", { cx: 128, cy: 236, rx: 22, ry: 40, fill: "#fbbf24", transform: "rotate(25 128 236)" }]]],
+        ["wingR", "O‘ng qanotcha", 2, [["ellipse", { cx: 272, cy: 236, rx: 22, ry: 40, fill: "#fbbf24", transform: "rotate(-25 272 236)" }]]],
+        ["crest", "Kokilcha", 2, [["path", { d: "M188 96 Q186 70 198 84 Q200 62 208 84 Q218 70 214 96 Z", fill: "#fbbf24" }]]],
+        ["legL", "Chap oyoqcha", 3, [["path", { d: "M156 306 l14 -12 l6 12 l10 -10 l4 14 Z", fill: "#fb923c" }]]],
+        ["legR", "O‘ng oyoqcha", 3, [["path", { d: "M214 306 l14 -12 l6 12 l10 -10 l4 14 Z", fill: "#fb923c" }]]],
+        ["eyes", "Ko‘zchalar", 5, [["circle", { cx: 182, cy: 138, r: 7, fill: "#1f1a17", stroke: "none" }], ["circle", { cx: 218, cy: 138, r: 7, fill: "#1f1a17", stroke: "none" }], ["circle", { cx: 184, cy: 136, r: 2.2, fill: "#fff", stroke: "none" }], ["circle", { cx: 220, cy: 136, r: 2.2, fill: "#fff", stroke: "none" }]]],
+        ["beak", "Tumshuq", 5, [["path", { d: "M186 154 L214 154 L200 172 Z", fill: "#f97316" }]]]
+      ] },
+      kuchuk: { name: "🐶 Kuchukcha", done: "🐶 Kuchukchamiz hosil bo‘ldi!", parts: [
+        ["body", "Jigarrang shar — tana", 1, [["ellipse", { cx: 200, cy: 242, rx: 80, ry: 66, fill: "#9a5b2e" }]]],
+        ["head", "Oq shar — bosh", 1, [["circle", { cx: 200, cy: 144, r: 56, fill: "#fdf6ec" }]]],
+        ["earL", "Chap quloq", 2, [["ellipse", { cx: 146, cy: 146, rx: 20, ry: 44, fill: "#7c4321", transform: "rotate(18 146 146)" }]]],
+        ["earR", "O‘ng quloq", 2, [["ellipse", { cx: 254, cy: 146, rx: 20, ry: 44, fill: "#7c4321", transform: "rotate(-18 254 146)" }]]],
+        ["legL", "Chap panja", 3, [["ellipse", { cx: 160, cy: 300, rx: 28, ry: 16, fill: "#fdf6ec" }]]],
+        ["legR", "O‘ng panja", 3, [["ellipse", { cx: 240, cy: 300, rx: 28, ry: 16, fill: "#fdf6ec" }]]],
+        ["tail", "Dumcha", 3, [["path", { d: "M272 236 Q300 210 296 190", fill: "none", stroke: "#7c4321", "stroke-width": 12, "stroke-linecap": "round" }]]],
+        ["eyes", "Ko‘zchalar", 5, [["circle", { cx: 182, cy: 136, r: 7, fill: "#1f1a17", stroke: "none" }], ["circle", { cx: 218, cy: 136, r: 7, fill: "#1f1a17", stroke: "none" }], ["circle", { cx: 184, cy: 134, r: 2.2, fill: "#fff", stroke: "none" }], ["circle", { cx: 220, cy: 134, r: 2.2, fill: "#fff", stroke: "none" }]]],
+        ["nose", "Qora burun", 5, [["ellipse", { cx: 200, cy: 158, rx: 11, ry: 8, fill: "#1f1a17", stroke: "none" }]]],
+        ["mouth", "Og‘izcha", 5, [["path", { d: "M188 172 Q194 180 200 172 Q206 180 212 172", fill: "none", stroke: "#1f1a17", "stroke-width": 2.5 }]]]
+      ] }
+    };
+    const STEP_TXT = ["", "1-bosqich: katta va kichik shar — tana va bosh", "2-bosqich: quloqcha yoki qanotchalar", "3-bosqich: oyoqchalar (va dumcha)", "4-bosqich: qismlarni biriktirish", "5-bosqich: ko‘z, burun, og‘iz yoki tumshuq", "6-bosqich: tayyor!"];
+    let cur = null, placed = new Set(), joined = false, drag = null;
+    const parts = () => A[cur].parts;
+    function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); parent.appendChild(e); return e; }
+    function draw(p, parent) { const g = el("g", { "data-part": p[0], class: "pm-part" }, parent); p[3].forEach(([t, a]) => el(t, Object.assign({ stroke: S, "stroke-width": 2 }, a), g)); return g; }
+    function stepNow() {
+      for (let s = 1; s <= 5; s++) {
+        if (s === 4) { if (!joined) return 4; continue; }
+        if (parts().some((p) => p[2] === s && !placed.has(p[0]))) return s;
+      }
+      return 6;
+    }
+    function render() {
+      const s = cur ? stepNow() : 0;
+      stepBtns.forEach((b, i) => { b.classList.toggle("is-current", i + 1 === s); b.classList.toggle("is-done", cur && i + 1 < s || s === 6 && i === 5); });
+      ticks.forEach((t, i) => t.classList.toggle("is-on", cur && (i + 1 < s || s === 6)));
+      joinBtn.classList.toggle("hidden", s !== 4);
+      pal.querySelectorAll(".pm-piece").forEach((b) => { b.classList.toggle("is-used", placed.has(b.dataset.part)); b.classList.toggle("is-next", !placed.has(b.dataset.part) && Number(b.dataset.step) === s); });
+      label.classList.toggle("hidden", s !== 6);
+      if (s === 6) label.textContent = A[cur].done;
+      svg.classList.toggle("is-joined", joined);
+    }
+    function choose(key) {
+      cur = key; placed = new Set(); joined = false;
+      animalBtns.forEach((b) => { b.classList.toggle("is-active", b.dataset.animal === key); b.setAttribute("aria-pressed", String(b.dataset.animal === key)); });
+      model.innerHTML = ""; pal.innerHTML = "";
+      svg.classList.remove("is-final");
+      parts().forEach((p) => {
+        draw(p, model);
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pm-piece"; b.dataset.part = p[0]; b.dataset.step = p[2];
+        b.setAttribute("aria-label", p[1]); b.title = p[1];
+        const xs = [], ys = [];
+        p[3].forEach(([t, a]) => {
+          if (t === "circle") { xs.push(a.cx - a.r, a.cx + a.r); ys.push(a.cy - a.r, a.cy + a.r); }
+          else if (t === "ellipse") { const m = Math.max(a.rx, a.ry); xs.push(a.cx - m, a.cx + m); ys.push(a.cy - m, a.cy + m); }
+          else { const n = a.d.match(/-?\d+(\.\d+)?/g).map(Number); let x = n[0], y = n[1]; xs.push(x); ys.push(y); for (let i = 2; i + 1 < n.length; i += 2) { if (/l/.test(a.d)) { x += n[i]; y += n[i + 1]; } else { x = n[i]; y = n[i + 1]; } xs.push(x); ys.push(y); } }
+        });
+        const x0 = Math.min(...xs) - 8, y0 = Math.min(...ys) - 8, w = Math.max(...xs) - x0 + 8, h = Math.max(...ys) - y0 + 8, m = Math.max(w, h);
+        const ic = document.createElementNS(NS, "svg");
+        ic.setAttribute("viewBox", (x0 - (m - w) / 2) + " " + (y0 - (m - h) / 2) + " " + m + " " + m);
+        draw(p, ic).classList.add("is-on");
+        b.appendChild(ic);
+        const t = document.createElement("span"); t.textContent = p[1]; b.appendChild(t);
+        pal.appendChild(b);
+      });
+      render();
+      feedback.textContent = A[cur].name + " tanlandi! " + STEP_TXT[1] + ". O‘ngdagi bo‘laklarni ish maydoniga sudrab olib keling yoki bosing!";
+    }
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🐰", "🐥", "🐶", "⭐", "🎉"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function place(id) {
+      const p = parts().find((x) => x[0] === id);
+      if (!p || placed.has(id)) return;
+      const s = stepNow();
+      if (p[2] > s) { feedback.textContent = "🤔 Shoshilmang! Avval " + STEP_TXT[s] + (s === 4 ? " — «🤝 Biriktiring» tugmasini bosing." : "."); pal.querySelector('[data-part="' + id + '"]').classList.add("is-wrong"); setTimeout(() => { const b = pal.querySelector('[data-part="' + id + '"]'); if (b) b.classList.remove("is-wrong"); }, 450); return; }
+      placed.add(id);
+      model.querySelector('[data-part="' + id + '"]').classList.add("is-on");
+      const ns = stepNow();
+      if (ns === 6) { svg.classList.add("is-final"); confetti(34); feedback.textContent = "🏆 " + A[cur].done + " " + (page.dataset.pmDone || ""); }
+      else feedback.textContent = "✅ " + p[1] + " joyiga qo‘yildi. " + (ns !== s ? "Endi " + STEP_TXT[ns] + (ns === 4 ? " — «🤝 Biriktiring»ni bosing!" : "!") : "");
+      render();
+    }
+    animalBtns.forEach((b) => b.addEventListener("click", () => choose(b.dataset.animal)));
+    pal.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".pm-piece"); if (!b || b.classList.contains("is-used")) return;
+      e.preventDefault();
+      const g = b.querySelector("svg").cloneNode(true); const box = document.createElement("div");
+      box.className = "pm-ghost"; box.appendChild(g); box.style.left = e.clientX + "px"; box.style.top = e.clientY + "px";
+      document.body.appendChild(box);
+      drag = { b, box, x0: e.clientX, y0: e.clientY, moved: false };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true;
+      drag.box.style.left = e.clientX + "px"; drag.box.style.top = e.clientY + "px";
+      const r = stage.getBoundingClientRect();
+      stage.classList.toggle("is-hover", e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom);
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (!drag) return;
+      const d = drag; drag = null; d.box.remove(); stage.classList.remove("is-hover");
+      const r = stage.getBoundingClientRect();
+      const inStage = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      if (!d.moved || inStage) place(d.b.dataset.part);
+      else feedback.textContent = "☝️ Bo‘lakni o‘rtadagi ish maydoniga olib boring!";
+    });
+    joinBtn.addEventListener("click", () => {
+      if (stepNow() !== 4) return;
+      joined = true;
+      svg.classList.remove("is-squeeze"); void svg.getBBox(); svg.classList.add("is-squeeze");
+      feedback.textContent = "🤝 Qismlarni bir-biriga biroz bosib, mahkam biriktirdik! Endi " + STEP_TXT[5] + ".";
+      render();
+    });
+    stage.addEventListener("click", (e) => {
+      if (e.target.closest(".pm-join")) return;
+      if (!cur) feedback.textContent = "👉 Avval o‘ngdan hayvonchani tanlang: quyoncha, jo‘ja yoki kuchukcha!";
+    });
+    stepBtns.forEach((b, i) => b.addEventListener("click", () => { feedback.textContent = (i + 1) + "-bosqich: " + b.dataset.say; }));
+    scene.querySelector(".pm-restart").addEventListener("click", () => { if (cur) choose(cur); else feedback.textContent = feedback.dataset.hint; });
+    render();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
