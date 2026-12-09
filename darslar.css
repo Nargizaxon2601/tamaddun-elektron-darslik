@@ -1216,6 +1216,8 @@ body.lesson-problem-active .topbar { display: none; }
 .l2-scene > .an-score { z-index: 4; display: grid; place-items: center; font-size: 1.15cqw; }
 .l2-scene > .an-score.is-win { background: #dcfce7; box-shadow: 0 0 0 .3cqw #22c55e; }
 
+[data-l2-page="204_7"] .l2-scene > .ex-all span { font-size: 1.15cqw; white-space: nowrap; padding: .3cqw 1cqw; }
+
 @media (max-width: 600px) {
   .lesson-intro-screen { padding: 6px; }
   .lesson-intro-art { width: min(100%, calc((100vh - 12px) * 1.7779)); }
