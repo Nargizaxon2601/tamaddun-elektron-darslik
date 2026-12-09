@@ -4859,6 +4859,60 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Yasash bosqichlari jadvali: har bir qatorda 1→2→3 rasmlarni tartib bilan bosib, jonivorni «yasash»
+  new Set(Array.from(document.querySelectorAll(".an-cell"), (c) => c.parentElement)).forEach((scene) => {
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const cells = Array.from(scene.querySelectorAll(".an-cell"));
+    const score = scene.querySelector(".an-score");
+    const confBox = scene.querySelector(".an-confetti");
+    const rows = [...new Set(cells.map((c) => c.dataset.row))];
+    const next = {}; rows.forEach((r) => { next[r] = 1; });
+    const NAME = { q: "🐰 Quyoncha", j: "🐥 Jo‘ja", k: "🐶 Kuchukcha" };
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🐰", "🐥", "🐶", "⭐", "🎉"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function update() {
+      const done = rows.filter((r) => next[r] > 3).length;
+      score.textContent = (done === rows.length ? "✅ " : "🧸 ") + done + " / " + rows.length;
+      score.classList.toggle("is-win", done === rows.length);
+      return done;
+    }
+    cells.forEach((cell) => cell.addEventListener("click", () => {
+      const r = cell.dataset.row, n = Number(cell.dataset.n);
+      if (n < next[r]) { feedback.textContent = "✅ " + NAME[r] + ", " + n + "-bosqich: " + cell.dataset.say; return; }
+      if (n !== next[r]) {
+        cell.classList.remove("is-wrong"); void cell.offsetWidth; cell.classList.add("is-wrong");
+        setTimeout(() => cell.classList.remove("is-wrong"), 500);
+        feedback.textContent = "🤔 " + NAME[r] + ": avval " + next[r] + "-bosqichni toping! Rasmlarga diqqat bilan qarang.";
+        return;
+      }
+      cell.classList.add("is-done");
+      const cv = scene.querySelector('.an-cover[data-cell="' + r + n + '"]'); if (cv) cv.classList.add("is-open");
+      next[r]++;
+      if (next[r] > 3) {
+        scene.querySelector('.an-tick[data-row="' + r + '"]').classList.add("is-on");
+        const d = update();
+        feedback.textContent = "🎉 " + NAME[r] + " tayyor! " + cell.dataset.say + (d === rows.length ? " " + (page.dataset.anDone || "") : " Endi boshqa jonivorni yasaymiz!");
+        if (d === rows.length) confetti(34);
+      } else feedback.textContent = "✅ " + NAME[r] + ", " + n + "-bosqich: " + cell.dataset.say + " Endi " + next[r] + "-bosqich!";
+    }));
+    scene.querySelector(".an-restart").addEventListener("click", () => {
+      rows.forEach((r) => { next[r] = 1; });
+      cells.forEach((c) => c.classList.remove("is-done"));
+      scene.querySelectorAll(".an-cover").forEach((c) => c.classList.remove("is-open"));
+      scene.querySelectorAll(".an-tick").forEach((c) => c.classList.remove("is-on"));
+      update(); feedback.textContent = feedback.dataset.hint;
+    });
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
