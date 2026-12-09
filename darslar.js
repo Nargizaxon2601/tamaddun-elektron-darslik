@@ -5078,6 +5078,65 @@ document.addEventListener("DOMContentLoaded", () => {
     render();
   });
 
+  // Blits-so'rov: rasmli javob variantlarini bosish, ixtiyoriy 60 soniyalik taymer
+  new Set(Array.from(document.querySelectorAll(".bz-opt"), (o) => o.parentElement)).forEach((scene) => {
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const opts = Array.from(scene.querySelectorAll(".bz-opt"));
+    const qs = [...new Set(opts.map((o) => o.dataset.q))];
+    const score = scene.querySelector(".bz-score"), timerBtn = scene.querySelector(".bz-timer");
+    const confBox = scene.querySelector(".bz-confetti");
+    let solved = new Set(), right = 0, timer = null, left = 0;
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["⚡", "⭐", "🐰", "🐥", "🐶", "🎉"][i % 6];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } timerBtn.classList.remove("is-run", "is-low"); }
+    function reset() {
+      stop(); solved = new Set(); right = 0;
+      opts.forEach((o) => o.classList.remove("is-right", "is-wrong", "is-off"));
+      scene.querySelectorAll(".bz-tick").forEach((t) => t.classList.remove("is-on"));
+      score.textContent = "⭐ 0 / " + qs.length; score.classList.remove("is-win");
+      timerBtn.textContent = "⚡ 60 soniya";
+    }
+    function finish() {
+      stop();
+      const msg = right === qs.length ? "🏆 Barakalla! Hamma " + qs.length + " ta savolga to‘g‘ri javob berdingiz!" : "👍 " + qs.length + " ta savoldan " + right + " tasiga to‘g‘ri javob berdingiz.";
+      feedback.textContent = msg + (left > 0 ? " ⏱ Qolgan vaqt: " + left + " soniya." : "") + " Yana o‘ynash uchun «↻ Yana»ni bosing!";
+      timerBtn.textContent = "↻ Yana";
+      if (right >= qs.length - 1) confetti(right === qs.length ? 34 : 14);
+    }
+    opts.forEach((o) => o.addEventListener("click", () => {
+      const q = o.dataset.q;
+      if (solved.has(q)) { feedback.textContent = "✅ Bu savolga javob berildi. Keyingisiga o‘ting!"; return; }
+      if (timerBtn.textContent === "↻ Yana" || (!timer && left === 0 && timerBtn.textContent !== "⚡ 60 soniya")) {}
+      solved.add(q);
+      const ok = o.dataset.ok === "1";
+      scene.querySelectorAll('.bz-opt[data-q="' + q + '"]').forEach((x) => { if (x.dataset.ok === "1") x.classList.add("is-right"); else if (x === o) x.classList.add("is-wrong"); else x.classList.add("is-off"); });
+      if (ok) { right++; scene.querySelector('.bz-tick[data-q="' + q + '"]').classList.add("is-on"); }
+      score.textContent = (solved.size === qs.length && right === qs.length ? "✅ " : "⭐ ") + right + " / " + qs.length;
+      score.classList.toggle("is-win", right === qs.length);
+      feedback.textContent = (ok ? "✅ To‘g‘ri! " : "❌ Afsus! ") + o.dataset.why;
+      if (solved.size === qs.length) finish();
+    }));
+    timerBtn.addEventListener("click", () => {
+      reset(); left = 60; timerBtn.classList.add("is-run"); timerBtn.textContent = "⏱ " + left;
+      feedback.textContent = "⚡ Blits boshlandi! 60 soniyada 6 ta savolga javob bering!";
+      timer = setInterval(() => {
+        left--; timerBtn.textContent = "⏱ " + left; timerBtn.classList.toggle("is-low", left <= 10);
+        if (left <= 0) { left = 0; feedback.textContent = "⏰ Vaqt tugadi!"; finish(); }
+      }, 1000);
+    });
+    new MutationObserver(() => { if (page.classList.contains("hidden")) stop(); }).observe(page, { attributes: true, attributeFilter: ["class"] });
+    reset();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();

@@ -1251,6 +1251,18 @@ body.lesson-problem-active .topbar { display: none; }
 .pm-ghost { position: fixed; z-index: 9999; width: 70px; height: 70px; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
 .pm-ghost svg { width: 100%; height: 100%; }
 
+/* Blits-so'rov */
+.l2-scene > .bz-opt { z-index: 3; border-radius: 1.2cqw; transition: transform .2s cubic-bezier(.2,.8,.2,1.4), box-shadow .2s, background .2s, opacity .3s; }
+.l2-scene > .bz-opt:hover, .l2-scene > .bz-opt:focus-visible { transform: scale(1.05); box-shadow: 0 0 0 .3cqw #fff, 0 0 0 .6cqw rgba(124,77,255,.45); outline: none; }
+.l2-scene > .bz-opt.is-right { box-shadow: 0 0 0 .35cqw #22c55e, 0 0 1.4cqw rgba(34,197,94,.7); background: rgba(34,197,94,.14) !important; }
+.l2-scene > .bz-opt.is-wrong { box-shadow: 0 0 0 .35cqw #ff4d4d; background: rgba(255,77,77,.14) !important; animation: match-shake .4s ease; }
+.l2-scene > .bz-opt.is-off { opacity: .55; }
+.l2-scene > .bz-timer { z-index: 4; border: 0; border-radius: 99px; background: linear-gradient(#ff8a3d, #e85d04); color: #fff; font: inherit; font-weight: 900; font-size: 1.3cqw; cursor: pointer; box-shadow: 0 .25cqw 0 #9a3412, 0 .4cqw 1cqw rgba(0,0,0,.3); }
+.l2-scene > .bz-timer.is-run { background: linear-gradient(#38bdf8, #0284c7); box-shadow: 0 .25cqw 0 #075985; }
+.l2-scene > .bz-timer.is-low { background: linear-gradient(#f87171, #dc2626); animation: ex-beat .5s ease-out infinite; }
+.l2-scene > .bz-score { z-index: 4; display: grid; place-items: center; font-size: 1.25cqw; }
+.l2-scene > .bz-score.is-win { background: #dcfce7; box-shadow: 0 0 0 .3cqw #22c55e; }
+
 @media (max-width: 600px) {
   .lesson-intro-screen { padding: 6px; }
   .lesson-intro-art { width: min(100%, calc((100vh - 12px) * 1.7779)); }
