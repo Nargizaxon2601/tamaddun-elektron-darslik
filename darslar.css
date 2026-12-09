@@ -2631,6 +2631,10 @@ button.map-station { cursor: pointer; }
 .lb-piece.is-used { opacity: .3; transform: none; }
 .lb-piece.is-wrong { animation: match-shake .4s ease; box-shadow: 0 0 0 .2cqw #ff4d4d; }
 
+[data-l2-page="206_5"] .l2-scene > .fold-badge.is-on { transform: scale(.7); }
+[data-l2-page="206_5"] .l2-scene > .l2-check.is-checked { box-shadow: inset 0 0 0 .2cqw #22c55e; }
+[data-l2-page="206_5"] .l2-scene > .l2-check.is-checked::after { content: "✔"; position: absolute; right: .4cqw; top: .3cqw; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; font-weight: 900; font-size: 1.1cqw; animation: ex-beat .4s ease-out; }
+
 @media (min-width: 1500px) {
   .adventure-screen { margin-top: 8px; }
   .adventure-map-board { max-width: 1440px; }
