@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lesson2Pages = () => Array.from(document.querySelectorAll("[data-l2-page]"));
   const lessonOf = (page) => Number(page.dataset.lesson || 2);
   const lessonPages = (L) => lesson2Pages().filter((page) => lessonOf(page) === L);
-  const LESSON_TITLES = { 2: "Qog‘oz varag‘i bilan ishlash", 3: "Manzara yaratamiz: Uycha va daraxtlar", 203: "Urug‘ va yormalardan yasalgan tipratikan", 4: "Manzara yaratamiz: To‘lqinlar uzra suzayotgan kemacha", 5: "Manzara yaratamiz: Kamalak ranglari" };
+  const LESSON_TITLES = { 2: "Qog‘oz varag‘i bilan ishlash", 3: "Manzara yaratamiz: Uycha va daraxtlar", 203: "Urug‘ va yormalardan yasalgan tipratikan", 204: "Quyoncha, jo‘ja, kuchukcha yasaymiz", 4: "Manzara yaratamiz: To‘lqinlar uzra suzayotgan kemacha", 5: "Manzara yaratamiz: Kamalak ranglari" };
   const safetyScreens = () => Array.from(document.querySelectorAll("[data-safety-page]"));
   const hasSafetyScreen = () => safetyScreens().length > 0;
   const hideSafetyScreen = () => safetyScreens().forEach((screen) => screen.classList.add("hidden"));
