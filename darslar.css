@@ -2703,6 +2703,8 @@ button.map-station { cursor: pointer; }
 .l2-scene > .at-banner.hidden { display: none; }
 .l2-scene > .at-banner.is-pop { animation: pm-pop .45s cubic-bezier(.2,.8,.2,1.4); }
 
+[data-l2-page="206_10"] .l2-scene > .l2-check.is-checked { box-shadow: inset 0 0 0 .2cqw #22c55e, 0 0 .9cqw rgba(34,197,94,.55); }
+
 @media (min-width: 1500px) {
   .adventure-screen { margin-top: 8px; }
   .adventure-map-board { max-width: 1440px; }
