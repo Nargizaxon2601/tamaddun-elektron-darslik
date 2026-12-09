@@ -5241,6 +5241,139 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // 16-dars 7-bosqich: Amaliy ustaxona — paxtadan oq ayiqlar applikatsiyasi
+  document.querySelectorAll(".oa-stage").forEach((stage) => {
+    const scene = stage.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = stage.querySelector("svg");
+    const label = stage.querySelector(".oa-label");
+    const steps = Array.from(scene.querySelectorAll(".oa-step"));
+    const confBox = scene.querySelector(".oa-confetti");
+    // ayiq shakllari: [tur, cx, cy, rx, ry]
+    const BEAR = [["e", 95, 112, 62, 36], ["e", 160, 92, 24, 22], ["e", 180, 99, 13, 9], ["e", 150, 72, 7, 7], ["e", 168, 71, 7, 7],
+      ["e", 50, 140, 11, 22], ["e", 78, 146, 11, 20], ["e", 115, 146, 11, 20], ["e", 140, 140, 11, 22]];
+    const sc = (s, k, dx, dy) => s.map(([t, x, y, rx, ry]) => [t, x * k + dx, y * k + dy, rx * k, ry * k]);
+    const SHAPES = BEAR.concat(sc(BEAR, 0.55, 105, 128));
+    const EYES = [[166, 86], [118, 175]], NOSES = [[192, 97], [124.5, 182.5]];
+    const TAPS = 6;
+    let next = 1, taps = 0;
+    function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); parent.appendChild(e); return e; }
+    let L = {};
+    function build() {
+      svg.innerHTML = "";
+      ["bg", "paper", "glue", "puff", "face", "fx"].forEach((k) => { L[k] = el("g", { class: "oa-" + k }, svg); });
+    }
+    function silhouette(parent, attrs) { SHAPES.forEach(([, x, y, rx, ry]) => el("ellipse", Object.assign({ cx: x, cy: y, rx, ry }, attrs), parent)); }
+    function rndPoint() {
+      const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.85;
+      return [s[1] + Math.cos(a) * s[3] * r, s[2] + Math.sin(a) * s[4] * r, Math.min(s[3], s[4])];
+    }
+    function addPuffs(n) {
+      for (let i = 0; i < n; i++) {
+        const [x, y, m] = rndPoint();
+        const r = Math.max(4, Math.min(9, m * 0.45)) * (0.75 + Math.random() * 0.5);
+        el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), class: "oa-pop", fill: "url(#oaPuff)" }, L.puff);
+      }
+    }
+    function flash(text) { label.textContent = text; label.classList.remove("hidden"); label.classList.remove("is-pop"); void label.offsetWidth; label.classList.add("is-pop"); }
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🐻‍❄️", "❄️", "☁️", "⭐", "🎉"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    const ACT = {
+      1() {
+        const defs = el("defs", {}, svg);
+        const g = el("radialGradient", { id: "oaPuff", cx: ".38", cy: ".35", r: ".7" }, defs);
+        el("stop", { offset: "0", "stop-color": "#ffffff" }, g); el("stop", { offset: ".75", "stop-color": "#f4f7fb" }, g); el("stop", { offset: "1", "stop-color": "#d5dee9" }, g);
+        silhouette(L.paper, { fill: "#fff", stroke: "#9aa9bb", "stroke-width": 1.6, class: "oa-pop" });
+        const t = el("text", { x: 214, y: 40, "font-size": 30, class: "oa-snip" }, L.fx); t.textContent = "✂️";
+        flash("✂️ Andazalar qirqildi!");
+      },
+      2() {
+        L.pile = el("g", { class: "oa-pile" }, L.fx);
+        [[22, 262, 10], [38, 268, 8], [30, 252, 8], [52, 262, 7], [14, 274, 7], [46, 276, 6], [62, 272, 5]].forEach(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: "url(#oaPuff)", stroke: "#cfd8e3", "stroke-width": 0.8, class: "oa-pop" }, L.pile));
+        flash("☁️ Paxta mayda bo‘laklarga ajratildi!");
+      },
+      3() {
+        silhouette(L.glue, { fill: "rgba(255,236,150,.55)", stroke: "none", class: "oa-glue" });
+        const t = el("text", { x: 200, y: 160, "font-size": 28, class: "oa-snip" }, L.fx); t.textContent = "🖌️";
+        flash("🖌️ Yelim surtildi!");
+      },
+      4() {
+        svg.classList.add("is-pasting");
+        flash("👆 Ayiqlarni bosing — paxta yopishadi! (0 / " + TAPS + ")");
+        return true; // qo'lda tugatiladi
+      },
+      5() {
+        el("rect", { x: 0, y: 0, width: 260, height: 292, rx: 10, fill: "#3b8fe0", class: "oa-fade" }, L.bg);
+        el("rect", { x: 0, y: 0, width: 260, height: 150, rx: 10, fill: "#5aa8f0", class: "oa-fade" }, L.bg);
+        flash("🟦 Ayiqlar ko‘k kartonga joylashtirildi!");
+      },
+      6() {
+        el("path", { d: "M0 150 L45 95 L80 130 L120 70 L170 135 L205 100 L260 150 Z", fill: "#dfefff", class: "oa-fade" }, L.bg);
+        el("path", { d: "M120 70 L105 88 L120 84 L134 90 Z M45 95 L36 106 L47 104 L55 108 Z", fill: "#fff", class: "oa-fade" }, L.bg);
+        el("path", { d: "M0 230 Q70 205 140 228 T260 222 L260 292 L0 292 Z", fill: "#fff", class: "oa-fade" }, L.face);
+        for (let i = 0; i < 22; i++) el("circle", { cx: (Math.random() * 255).toFixed(0), cy: (Math.random() * 200).toFixed(0), r: (1 + Math.random() * 2).toFixed(1), fill: "#fff", class: "oa-fade" }, L.face);
+        EYES.forEach(([x, y], i) => el("circle", { cx: x, cy: y, r: i ? 2.2 : 3.4, fill: "#1f2937", class: "oa-pop" }, L.face));
+        NOSES.forEach(([x, y], i) => el("ellipse", { cx: x, cy: y, rx: i ? 2.6 : 4.4, ry: i ? 2 : 3.2, fill: "#111827", class: "oa-pop" }, L.face));
+        flash("❄️ Qor manzarasi va ko‘z-burunlar chizildi!");
+      }
+    };
+    function finishStep(n) {
+      const st = steps[n - 1];
+      steps.forEach((s) => s.classList.remove("is-current"));
+      st.classList.add("is-done");
+      scene.querySelector('.oa-tick[data-step="' + n + '"]').classList.add("is-on");
+      next = n + 1;
+      if (next <= 6) steps[next - 1].classList.add("is-current");
+      if (n === 6) {
+        svg.classList.add("is-final"); confetti(34);
+        feedback.textContent = "🏆 Applikatsiya tayyor! " + (page.dataset.oaDone || "");
+        flash("🐻‍❄️ Oq ayiqlar tayyor!");
+      } else feedback.textContent = "✅ " + n + "-bosqich: " + st.dataset.say + " Endi " + next + "-bosqichni bosing!";
+    }
+    function paste() {
+      if (next !== 4 || !svg.classList.contains("is-pasting")) return;
+      taps++; addPuffs(7);
+      flash("☁️ Paxta yopishtirildi! (" + taps + " / " + TAPS + ")");
+      feedback.textContent = "☁️ Yana bosing — ayiqlar momiq bo‘lyapti! (" + taps + " / " + TAPS + ")";
+      if (taps >= TAPS) { svg.classList.remove("is-pasting"); L.pile && L.pile.remove(); L.glue.innerHTML = ""; finishStep(4); }
+    }
+    steps.forEach((st) => st.addEventListener("click", () => {
+      const n = Number(st.dataset.step);
+      if (n < next) { feedback.textContent = "✅ " + n + "-bosqich bajarilgan: " + st.dataset.say; return; }
+      if (n === 4 && next === 4 && svg.classList.contains("is-pasting")) { while (next === 4) paste(); return; }
+      if (n !== next) {
+        st.classList.remove("is-wrong"); void st.offsetWidth; st.classList.add("is-wrong");
+        setTimeout(() => st.classList.remove("is-wrong"), 500);
+        feedback.textContent = "🤔 Shoshilmang! Avval " + next + "-bosqichni bajaring: " + steps[next - 1].dataset.say;
+        return;
+      }
+      const manual = ACT[n]();
+      if (manual) { feedback.textContent = "👆 4-bosqich: ish maydonidagi ayiqlarni " + TAPS + " marta bosing — har safar paxta yopishadi!"; return; }
+      finishStep(n);
+    }));
+    svg.addEventListener("click", paste);
+    function reset() {
+      next = 1; taps = 0; build();
+      svg.classList.remove("is-pasting", "is-final");
+      steps.forEach((s, i) => { s.classList.remove("is-done", "is-wrong"); s.classList.toggle("is-current", i === 0); });
+      scene.querySelectorAll(".oa-tick").forEach((t) => t.classList.remove("is-on"));
+      label.classList.add("hidden");
+    }
+    stage.querySelector(".oa-reset").addEventListener("click", (e) => { e.stopPropagation(); reset(); feedback.textContent = "↻ Qaytadan boshlaymiz! 1-bosqichni bosing."; });
+    reset();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();

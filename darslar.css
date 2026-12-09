@@ -2635,6 +2635,32 @@ button.map-station { cursor: pointer; }
 [data-l2-page="206_5"] .l2-scene > .l2-check.is-checked { box-shadow: inset 0 0 0 .2cqw #22c55e; }
 [data-l2-page="206_5"] .l2-scene > .l2-check.is-checked::after { content: "✔"; position: absolute; right: .4cqw; top: .3cqw; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; font-weight: 900; font-size: 1.1cqw; animation: ex-beat .4s ease-out; }
 
+/* 16-dars 7-bosqich: Amaliy ustaxona — oq ayiqlar applikatsiyasi */
+.l2-scene > .oa-step { z-index: 3; border-radius: 1cqw; transition: box-shadow .25s, background .25s, transform .2s; }
+.l2-scene > .oa-step:hover, .l2-scene > .oa-step:focus-visible { transform: scale(1.03); box-shadow: 0 0 0 .25cqw #a78bfa; outline: none; }
+.l2-scene > .oa-step.is-current { box-shadow: 0 0 0 .3cqw #ffd54a, 0 0 1.4cqw rgba(255,190,40,.95); animation: q2-glow 1.6s ease-in-out infinite; }
+.l2-scene > .oa-step.is-done { background: rgba(34,197,94,.12) !important; box-shadow: inset 0 0 0 .2cqw #22c55e; }
+.l2-scene > .oa-step.is-wrong { animation: match-shake .4s ease; box-shadow: 0 0 0 .25cqw #ff4d4d; }
+.l2-scene > .oa-tick { width: 2.4cqw; height: 2.4cqw; font-size: 1.3cqw; }
+.l2-scene > .oa-stage { position: absolute; z-index: 3; line-height: 1.2; border-radius: 1.2cqw; overflow: hidden; }
+.oa-stage svg { width: 100%; height: 100%; display: block; }
+.oa-stage svg.is-pasting { cursor: pointer; }
+.oa-stage svg.is-pasting .oa-paper { animation: oa-hint 1.1s ease-in-out infinite; }
+@keyframes oa-hint { 50% { opacity: .75; } }
+.oa-pop { transform-box: fill-box; transform-origin: center; animation: pm-pop .45s cubic-bezier(.2,.8,.2,1.4) both; }
+.oa-fade { animation: oa-fade .8s ease both; }
+@keyframes oa-fade { from { opacity: 0; } to { opacity: 1; } }
+.oa-glue { animation: oa-fade .8s ease both; }
+.oa-snip { animation: oa-snip 1.4s ease forwards; }
+@keyframes oa-snip { 0% { opacity: 0; transform: translate(10px,0) rotate(0); } 20% { opacity: 1; } 80% { opacity: 1; transform: translate(-60px,30px) rotate(-20deg); } 100% { opacity: 0; transform: translate(-70px,34px) rotate(-20deg); } }
+.oa-stage svg.is-final .oa-paper, .oa-stage svg.is-final .oa-puff, .oa-stage svg.is-final .oa-face { animation: ux-happy 1.1s ease-in-out 3; }
+.oa-label { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); padding: .35cqw 1cqw; border-radius: 99px; background: #fff; border: .18cqw solid #22c55e; color: #166534; font-weight: 900; font-size: 1.05cqw; white-space: nowrap; pointer-events: none; }
+.oa-label.is-pop { animation: ex-beat .5s ease-out; }
+.oa-label.hidden { display: none; }
+.oa-reset { position: absolute; right: 2%; top: 2%; border: 0; border-radius: 99px; padding: .25cqw .7cqw; background: #7c3aed; color: #fff; font: inherit; font-weight: 900; font-size: .95cqw; cursor: pointer; box-shadow: 0 .2cqw 0 #4c1d95; }
+[data-l2-page="206_7"] .l2-scene > .l2-check.is-checked { box-shadow: inset 0 0 0 .2cqw #22c55e; }
+[data-l2-page="206_7"] .l2-scene > .l2-check.is-checked::after, [data-l2-page="206_5"] .l2-scene > .l2-check.is-checked::after { content: "✔"; position: absolute; right: .4cqw; top: .3cqw; width: 1.8cqw; height: 1.8cqw; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; font-weight: 900; font-size: 1.1cqw; animation: ex-beat .4s ease-out; }
+
 @media (min-width: 1500px) {
   .adventure-screen { margin-top: 8px; }
   .adventure-map-board { max-width: 1440px; }
