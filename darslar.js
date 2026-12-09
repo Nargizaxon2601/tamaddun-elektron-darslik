@@ -5453,6 +5453,122 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
   });
 
+  // 16-dars 8-bosqich (2): «Arqon tortish – Bilimlar bellashuvi»
+  document.querySelectorAll(".at-start").forEach((startBtn) => {
+    const scene = startBtn.parentElement;
+    const page = scene.closest("[data-l2-page]");
+    const feedback = page.querySelector(".l2-feedback");
+    const panels = [1, 2].map((t) => scene.querySelector('.at-panel[data-team="' + t + '"]'));
+    const times = [1, 2].map((t) => scene.querySelector('.at-time[data-team="' + t + '"]'));
+    const scores = Array.from(scene.querySelectorAll(".at-score"));
+    const knot = scene.querySelector(".at-knot");
+    const banner = scene.querySelector(".at-banner");
+    const confBox = scene.querySelector(".at-confetti");
+    const NAMES = ["🐻‍❄️ «Oq ayiqlar»", "🏔️ «Qor bobo»"];
+    const Q = [
+      ["Oq ayiqlar qayerda yashaydi?", "Sovuq Shimoliy qutbda", "Issiq cho‘lda", "O‘rmonda"],
+      ["Oq ayiqning juni qanday?", "Oppoq va yumshoq", "Qora va qattiq", "Yashil va silliq"],
+      ["Ayiqlarni momiq qilish uchun nima yopishtiramiz?", "Paxta", "Qum", "Tosh"],
+      ["Andazani nima bilan qirqamiz?", "Qaychi bilan", "Qalam bilan", "Salfetka bilan"],
+      ["Yelimni nima bilan surtamiz?", "Mo‘yqalam bilan", "Barmoq bilan", "Qaychi bilan"],
+      ["Applikatsiya foni qaysi rangda?", "Ko‘k", "Oq", "Sariq"],
+      ["Ish nimadan boshlanadi?", "Andazani qirqishdan", "Ko‘z chizishdan", "Qor manzarasidan"],
+      ["Paxtani yopishtirishdan oldin nima qilamiz?", "Andazaga yelim surtamiz", "Kartonni buklaymiz", "Qo‘limizni yuvamiz"],
+      ["Ko‘z va burunni nima bilan chizamiz?", "Qalam bilan", "Paxta bilan", "Yelim bilan"],
+      ["Qaychini qanday ishlatamiz?", "Ehtiyotkorlik bilan", "O‘ynab-kulib", "Yugurib"],
+      ["Paxtani og‘zimizga solsak bo‘ladimi?", "Yo‘q, mumkin emas", "Ha, bo‘ladi", "Faqat ozgina"],
+      ["Ish tugagach nima qilamiz?", "Qo‘llarimizni yuvamiz", "Darrov ovqatlanamiz", "Yelimni yalaymiz"],
+      ["Qaysi biri bu ishda kerak emas?", "Plastilin", "Paxta", "Ko‘k karton"],
+      ["Salfetka nima uchun kerak?", "Qo‘l va yelimni artish uchun", "Qirqish uchun", "Chizish uchun"],
+      ["Ayiqchaning onasi kim?", "Ona oq ayiq", "Tulki", "Pingvin"],
+      ["Oq ayiqlar qor ustida nega yaxshi ko‘rinmaydi?", "Ular ham oppoq", "Ular juda kichik", "Ular yashirinadi"]
+    ];
+    const ROUNDS = 5, LIMIT = 15, MAXP = 3;
+    let pos = 0, round = 0, timer = null, left = LIMIT, answered = [null, null], pts = [0, 0], deck = [], playing = false;
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    function confetti(n) {
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.textContent = ["🏆", "⭐", "🎉", "❄️", "🪢"][i % 5];
+        s.style.left = Math.random() * 96 + "%";
+        s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        s.style.animationDelay = Math.random() * 0.5 + "s";
+        confBox.appendChild(s); setTimeout(() => s.remove(), 4200);
+      }
+    }
+    function drawKnot() {
+      knot.style.left = (640 + pos * 60) / 1280 * 100 + "%";
+      scene.classList.toggle("at-left", pos < 0); scene.classList.toggle("at-right", pos > 0);
+      scores[0].textContent = "🐻‍❄️ " + pts[0]; scores[1].textContent = "🏔️ " + pts[1];
+    }
+    function showBanner(t) { banner.textContent = t; banner.classList.remove("hidden", "is-pop"); void banner.offsetWidth; banner.classList.add("is-pop"); }
+    function setTime() { times.forEach((t) => { t.textContent = left + " soniya"; t.classList.toggle("is-low", playing && left <= 5); }); }
+    function ask() {
+      round++; answered = [null, null]; left = LIMIT; playing = true;
+      startBtn.textContent = "⏳ " + round + "-raund"; startBtn.classList.add("is-busy");
+      banner.classList.add("hidden");
+      panels.forEach((p, ti) => {
+        const q = deck.pop();
+        const right = q[1];
+        p.querySelector(".at-q").textContent = round + "-savol: " + q[0];
+        p.dataset.right = right;
+        const box = p.querySelector(".at-opts"); box.innerHTML = "";
+        shuffle(q.slice(1)).forEach((o) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "at-opt"; b.textContent = o;
+          b.addEventListener("click", () => {
+            if (!playing || answered[ti] !== null) return;
+            answered[ti] = o === right;
+            b.classList.add(answered[ti] ? "is-right" : "is-wrong");
+            if (!answered[ti]) Array.from(box.children).forEach((x) => { if (x.textContent === right) x.classList.add("is-show"); });
+            p.classList.add("is-answered");
+            feedback.textContent = NAMES[ti] + (answered[ti] ? " to‘g‘ri javob berdi! 💪" : " xato qildi. To‘g‘ri javob: «" + right + "».");
+            if (answered[0] !== null && answered[1] !== null) resolve();
+          });
+          box.appendChild(b);
+        });
+        p.classList.remove("is-answered");
+      });
+      setTime();
+      clearInterval(timer);
+      timer = setInterval(() => { left--; setTime(); if (left <= 0) resolve(); }, 1000);
+      feedback.textContent = "⏱ " + round + "-raund! Ikkala jamoa o‘z savoliga 15 soniyada javob bersin.";
+    }
+    function resolve() {
+      if (!playing) return;
+      playing = false; clearInterval(timer); setTime();
+      const ok = answered.map((a) => a === true);
+      panels.forEach((p, ti) => { if (answered[ti] === null) { p.classList.add("is-answered"); Array.from(p.querySelectorAll(".at-opt")).forEach((x) => { if (x.textContent === p.dataset.right) x.classList.add("is-show"); }); } });
+      if (ok[0]) pts[0]++; if (ok[1]) pts[1]++;
+      let msg;
+      if (ok[0] && ok[1]) msg = "💪 Ikkala jamoa ham to‘g‘ri! Kuchlar teng — arqon joyida.";
+      else if (ok[0]) { pos = Math.max(-MAXP, pos - 1); msg = "⬅ " + NAMES[0] + " arqonni o‘z tomoniga tortdi!"; }
+      else if (ok[1]) { pos = Math.min(MAXP, pos + 1); msg = "➡ " + NAMES[1] + " arqonni o‘z tomoniga tortdi!"; }
+      else msg = "😮 Hech kim to‘g‘ri javob bermadi — arqon joyida.";
+      drawKnot();
+      knot.classList.remove("is-pull"); void knot.offsetWidth; knot.classList.add("is-pull");
+      if (round >= ROUNDS || Math.abs(pos) >= MAXP) return finish(msg);
+      showBanner(msg);
+      feedback.textContent = msg + " Keyingi savol uchun «▶ Keyingi raund»ni bosing.";
+      startBtn.textContent = "▶ Keyingi raund"; startBtn.classList.remove("is-busy");
+    }
+    function finish(msg) {
+      let res;
+      if (pos < 0) res = "🏆 G‘olib — " + NAMES[0] + " jamoasi!";
+      else if (pos > 0) res = "🏆 G‘olib — " + NAMES[1] + " jamoasi!";
+      else res = "🤝 Durang! Ikkala jamoa ham kuchli — bilimlar teng!";
+      showBanner(res); confetti(40);
+      feedback.textContent = msg + " " + res + " To‘g‘ri javoblar: Oq ayiqlar — " + pts[0] + ", Qor bobo — " + pts[1] + ". Yana o‘ynash uchun «↻ Yangi o‘yin»ni bosing.";
+      startBtn.textContent = "↻ Yangi o‘yin"; startBtn.classList.remove("is-busy"); round = ROUNDS + 1;
+    }
+    function newGame() { pos = 0; round = 0; pts = [0, 0]; deck = shuffle(Q.map((q) => q.slice())); drawKnot(); ask(); }
+    startBtn.addEventListener("click", () => {
+      if (playing) { feedback.textContent = "⏳ Raund davom etyapti! Ikkala jamoa javobini bossin (" + left + " soniya qoldi)."; return; }
+      if (round === 0 || round > ROUNDS) newGame(); else ask();
+    });
+    page.addEventListener("click", (e) => { if (e.target.closest(".l2-back, .l2-next, [data-l2-dot]") && playing) { playing = false; clearInterval(timer); startBtn.textContent = "▶ Boshlash"; startBtn.classList.remove("is-busy"); round = 0; } }, true);
+    drawKnot();
+  });
+
   // Rasmlar: ochilgan sahifa rasmi darhol, qo'shni sahifalarniki oldindan yuklanadi; yuklanguncha belgi ko'rinadi
   (function () {
     const pages = lesson2Pages();
